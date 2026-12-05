@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>That feeling when Google [Research] catches up to you... part deux — J. Michael Constans</title>
+  <meta name="description" content="Being connected to the zeitgeist">
+  <meta name="author" content="J. Michael Constans">
+  <meta property="og:title" content="That feeling when Google [Research] catches up to you... part deux — J. Michael Constans">
+  <meta property="og:description" content="Being connected to the zeitgeist">
+  <meta property="og:url" content="https://constans.dev/writing/who-did-it-better/">
+  <meta property="og:type" content="article">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/site.cae6143b.css">
+  <link rel="stylesheet" href="/whitepaper.css">
+</head>
+
+<body>
+  <div class="page">
+    <header class="top">
+  <div class="id"><a href="/" class="naked">jmc<span class="dot">@</span>constans.dev</a></div>
+  <nav aria-label="Primary">
+      <a href="/projects/">work</a>
+      <a href="/writing/" aria-current="page">writing</a>
+    <a href="/maintenance.html">portal</a>
+  </nav>
+</header>
+
+
+    <main>
+      <div class="post-sidekick">
+        <aside class="meta">
+          <div class="row"><span class="l">kind</span><span class="v">note</span></div>
+          <div class="row"><span class="l">date</span><span class="v">2026 nov 20</span></div>
+          <div class="row"><span class="l">read</span><span class="v">3 min</span></div>
+          <div class="row"><span class="l">tags</span><span class="v">software · architecture · philosophy</span></div>
+          <div class="row"><span class="l">— —</span><span class="v"><a href="/writing/">← all writing</a></span></div>
+        </aside>
+        <article class="post">
+          <header class="post-head">
+            <h1>That feeling when Google [Research] catches up to you... part deux<span class="dot">.</span></h1>
+          </header>
+          <div class="post-body">
+            <p>Who did it better?</p>
+<p>Google Cloud AI Research: <a href="https://harness2.github.io/">Google Harness</a>
+or your friendly neighborhood Software Engineering Consultant:
+<a href="https://github.com/soulstrop/pi-agent-space">pi-agent-space</a></p>
+<p>Mind you, Google Research has clothed their project in the language of
+recursive self improvement, but I think I've got an argument for why
+pi-agent-space should get you twice the improvement at half the cost
+🤣</p>
+<p>Not to mention that I got there six months ago.</p>
+
+          </div>
+        </article>
+      </div>
+    </main>
+    <footer class="site">
+  <div class="lf">© 2026 J. Michael Constans</div>
+  <div class="rt">
+    <a href="/terms/privacy-policy/">privacy</a>
+    <span class="sep">·</span>
+    <a href="/terms/t-o-s/">terms</a>
+    <span class="sep">·</span>
+    <a href="/security/policy.txt">security.txt</a>
+    <span class="sep">·</span>
+    <a href="/publickey/">pgp 52E0…9355</a>
+  </div>
+</footer><script>
+  (function () {
+    document.querySelectorAll('.post-body, .wp-body').forEach(function (body) {
+      var ps = body.querySelectorAll(':scope > p');
+      if (!ps.length) return;
+      var last = ps[ps.length - 1];
+      // Walk to the deepest last child so a trailing <em>.</em> still works.
+      var node = last;
+      while (node.lastChild && node.lastChild.nodeType !== 3) node = node.lastChild;
+      var tn = node.lastChild;
+      if (!tn || tn.nodeType !== 3) return;
+      var txt = tn.nodeValue.replace(/\s+$/, '');
+      var ch = txt.slice(-1);
+      if (ch !== '.' && ch !== '?') return;
+      var cls = ch === '?' ? 'qm' : 'dot';
+      tn.nodeValue = txt.slice(0, -1);
+      var span = document.createElement('span');
+      span.className = cls;
+      span.textContent = ch;
+      node.appendChild(span);
+    });
+  })();
+</script>
+
+  </div>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>The Category Theory of 'Scaling Discovery Requires Forgetting' — J. Michael Constans</title>
+  <meta name="description" content="The recent paper from Shangyin Tan, et al 'Scaling Discovery Requires forgetting' becomes far more legible to me by applying the Natural Transformation of Forgetting: The Counit">
+  <meta name="author" content="J. Michael Constans">
+  <meta property="og:title" content="The Category Theory of 'Scaling Discovery Requires Forgetting' — J. Michael Constans">
+  <meta property="og:description" content="The recent paper from Shangyin Tan, et al 'Scaling Discovery Requires forgetting' becomes far more legible to me by applying the Natural Transformation of Forgetting: The Counit">
+  <meta property="og:url" content="https://constans.dev/writing/ct-of-scaling-discovery-requires-forgetting/">
+  <meta property="og:type" content="article">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/site.cae6143b.css">
+  <link rel="stylesheet" href="/whitepaper.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"
+    onload="renderMathInElement(document.querySelector('.post-body') || document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}, {left: '\\[', right: '\\]', display: true}, {left: '\\(', right: '\\)', display: false}], throwOnError: false});"></script>
+</head>
+
+<body>
+  <div class="page">
+    <header class="top">
+  <div class="id"><a href="/" class="naked">jmc<span class="dot">@</span>constans.dev</a></div>
+  <nav aria-label="Primary">
+      <a href="/projects/">work</a>
+      <a href="/writing/" aria-current="page">writing</a>
+    <a href="/maintenance.html">portal</a>
+  </nav>
+</header>
+
+
+    <main>
+      <div class="post-sidekick">
+        <aside class="meta">
+          <div class="row"><span class="l">kind</span><span class="v">note</span></div>
+          <div class="row"><span class="l">date</span><span class="v">2026 oct 28</span></div>
+          <div class="row"><span class="l">read</span><span class="v">15 min</span></div>
+          <div class="row"><span class="l">tags</span><span class="v">ai · llm · category-theory · agents · philosophy · paper-club</span></div>
+          <div class="row"><span class="l">— —</span><span class="v"><a href="/writing/">← all writing</a></span></div>
+        </aside>
+        <article class="post">
+          <header class="post-head">
+            <h1>The Category Theory of 'Scaling Discovery Requires Forgetting'<span class="dot">.</span></h1>
+          </header>
+          <div class="post-body">
+            <p>In category theory, the concept of "forgetting" is primarily
+formalized as a <strong>Forgetful Functor</strong> (often denoted $U$), along with
+its associated <strong>natural transformations</strong> (specifically the <strong>counit
+of an adjunction</strong> or <strong>projections</strong>).</p>
+<p>Depending on whether you mean the mapping between categories itself or
+a specific <em>natural transformation</em>, here are the exact categorical
+constructs:</p>
+<h3>1. The Forgetful Functor ($U: \mathcal{C} \to \mathcal{D}$)</h3>
+<p>Strictly speaking, "forgetting" is first and foremost a <strong>functor</strong>,
+not a natural transformation. A <strong>forgetful functor</strong> (also called a
+<em>stripping functor</em>) maps objects and morphisms from a richly
+structured category $\mathcal{C}$ to a less structured category
+$\mathcal{D}$ by discarding structure, axioms, or properties:</p>
+<ul>
+<li><strong>Forgetting structure:</strong> $U: \mathbf{Grp} \to \mathbf{Set}$ takes
+a group $(G, \cdot, e)$ and forgets the group operation, returning
+its underlying set $G$, and maps group homomorphisms to plain set
+functions.</li>
+<li><strong>Forgetting properties:</strong> $U: \mathbf{Ab} \to \mathbf{Grp}$ takes
+an abelian group and forgets that the operation is commutative.</li>
+</ul>
+<hr />
+<h3>2. The Natural Transformation of Forgetting: The Counit ($\varepsilon$) and Comonads</h3>
+<p>If you are looking specifically for a
+<strong>natural transformation</strong> that performs "forgetting" or "extracting"
+inside a category, there are two main candidates:</p>
+<h4>A. The Counit of a Free-Forgetful Adjunction ($\varepsilon: F U \Rightarrow \text{Id}_{\mathcal{C}}$)</h4>
+<p>A forgetful functor $U:
+\mathcal{C} \to \mathcal{D}$ almost always has a left adjoint—the
+<strong>Free Functor</strong> $F: \mathcal{D} \to \mathcal{C}$ ($F \dashv U$).</p>
+<ul>
+<li>Their relationship is governed by two natural transformations: the
+<strong>unit</strong> ($\eta: \text{Id}_{\mathcal{D}} \Rightarrow U F$) and the
+<strong>counit</strong> ($\varepsilon: F U \Rightarrow
+\text{Id}_{\mathcal{C}}$).</li>
+<li>While $U$ forgets the structure of $\mathcal{C}$, the counit
+$\varepsilon_X: F(U(X)) \to X$ takes the "freely generated"
+structure built on the forgotten underlying object $U(X)$ and
+collapses/evaluates it back into the original structured object
+$X$, effectively <strong>forgetting the formal scaffolding</strong> of the free
+construction.</li>
+</ul>
+<h4>B. The Comonad Counit / Extract ($\varepsilon: W \Rightarrow \text{Id}$)</h4>
+<p>Dual to a Monad (which adds context/effects), a
+<strong>Comonad</strong> $(W, \varepsilon, \delta)$ models objects situated in a
+context (Note: every $F \dashv U$ adjunction induces a comonad $W = F
+U$ on $\mathcal{C}$).</p>
+<ul>
+<li>Its primary natural transformation is the <strong>counit</strong> $\varepsilon:
+W \Rightarrow \text{Id}$ (called <code>extract</code> in functional
+programming).</li>
+<li>Given a value wrapped in a context $W(A)$ (such as an environment,
+a stream history, or a store), $\varepsilon_A: W(A) \to A$
+<strong>forgets the surrounding context</strong> and extracts the underlying
+value $A$.</li>
+</ul>
+<h4>C. Terminal and Projection Transformations</h4>
+<ul>
+<li><strong>Terminal morphism ($!: X \to 1$):</strong> Viewed as a natural
+transformation from the identity functor to the constant functor at
+the terminal object ($!: \text{Id} \Rightarrow \Delta_1$), this
+forgets <em>all</em> internal information of an object $X$, collapsing it
+to a single point.</li>
+<li><strong>Product projection ($\pi_1: A \times B \to A$):</strong> A natural
+transformation that forgets the second component $B$ of a pair
+(which, in a Cartesian category, is equivalent to applying the
+terminal map $!_B$ to $B$: $A \times B \xrightarrow{\text{id}_A \times !_B} A \times 1 \cong A$).</li>
+</ul>
+<h3>Reference</h3>
+<ul>
+<li><strong>Scaling Discovery Requires Forgetting</strong><br />
+Shangyin Tan, Ben Zhou, Lakshya A. Agrawal, Jialin Zhang, Yilin Chen, Qiuyang Mang, Donghyun Lee, Dennis Jacob, Koushik Sen, Alex Dimakis, and Matei Zaharia.<br />
+<em>arXiv preprint arXiv:2610.20563</em> (2026).<br />
+[<a href="https://arxiv.org/pdf/2610.20563">PDF</a>] • [<a href="https://arxiv.org/abs/2610.20563">arXiv</a>]</li>
+</ul>
+<details>
+<summary>BibTeX</summary>
+<pre style="background-color:#2b303b;">
+<code><span style="color:#b48ead;">@misc</span><span style="color:#c0c5ce;">{tan2026scalingdiscoveryrequiresforgetting,
+</span><span style="color:#c0c5ce;">  </span><span style="color:#a3be8c;">title         </span><span style="color:#c0c5ce;">= {</span><span style="color:#a3be8c;">Scaling Discovery Requires Forgetting</span><span style="color:#c0c5ce;">},
+</span><span style="color:#c0c5ce;">  </span><span style="color:#a3be8c;">author        </span><span style="color:#c0c5ce;">= {</span><span style="color:#a3be8c;">Shangyin Tan and Ben Zhou and Lakshya A. Agrawal and Jialin Zhang and Yilin Chen and Qiuyang Mang and Donghyun Lee and Dennis Jacob and Koushik Sen and Alex Dimakis and Matei Zaharia</span><span style="color:#c0c5ce;">},
+</span><span style="color:#c0c5ce;">  </span><span style="color:#a3be8c;">year          </span><span style="color:#c0c5ce;">= {</span><span style="color:#a3be8c;">2026</span><span style="color:#c0c5ce;">},
+</span><span style="color:#c0c5ce;">  </span><span style="color:#a3be8c;">eprint        </span><span style="color:#c0c5ce;">= {</span><span style="color:#a3be8c;">2610.20563</span><span style="color:#c0c5ce;">},
+</span><span style="color:#c0c5ce;">  </span><span style="color:#a3be8c;">archivePrefix </span><span style="color:#c0c5ce;">= {</span><span style="color:#a3be8c;">arXiv</span><span style="color:#c0c5ce;">},
+</span><span style="color:#c0c5ce;">  </span><span style="color:#a3be8c;">primaryClass  </span><span style="color:#c0c5ce;">= {</span><span style="color:#a3be8c;">cs.AI</span><span style="color:#c0c5ce;">},
+</span><span style="color:#c0c5ce;">  </span><span style="color:#a3be8c;">url           </span><span style="color:#c0c5ce;">= {</span><span style="color:#a3be8c;">https://arxiv.org/pdf/2610.20563</span><span style="color:#c0c5ce;">}
+</span><span style="color:#c0c5ce;">}
+</span></code></pre>
+</details>
+
+          </div>
+        </article>
+      </div>
+    </main>
+    <footer class="site">
+  <div class="lf">© 2026 J. Michael Constans</div>
+  <div class="rt">
+    <a href="/terms/privacy-policy/">privacy</a>
+    <span class="sep">·</span>
+    <a href="/terms/t-o-s/">terms</a>
+    <span class="sep">·</span>
+    <a href="/security/policy.txt">security.txt</a>
+    <span class="sep">·</span>
+    <a href="/publickey/">pgp 52E0…9355</a>
+  </div>
+</footer><script>
+  (function () {
+    document.querySelectorAll('.post-body, .wp-body').forEach(function (body) {
+      var ps = body.querySelectorAll(':scope > p');
+      if (!ps.length) return;
+      var last = ps[ps.length - 1];
+      // Walk to the deepest last child so a trailing <em>.</em> still works.
+      var node = last;
+      while (node.lastChild && node.lastChild.nodeType !== 3) node = node.lastChild;
+      var tn = node.lastChild;
+      if (!tn || tn.nodeType !== 3) return;
+      var txt = tn.nodeValue.replace(/\s+$/, '');
+      var ch = txt.slice(-1);
+      if (ch !== '.' && ch !== '?') return;
+      var cls = ch === '?' ? 'qm' : 'dot';
+      tn.nodeValue = txt.slice(0, -1);
+      var span = document.createElement('span');
+      span.className = cls;
+      span.textContent = ch;
+      node.appendChild(span);
+    });
+  })();
+</script>
+
+  </div>
+</body>
+</html>

@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>The Category Theory of 'Outrageously Large Neural Networks' — J. Michael Constans</title>
+  <meta name="description" content="Shazeer, Mirhoseini, et al.'s 'Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer' gets much easier to read once you see conditional computation as swapping products for coproducts, and the gate as a Kleisli arrow of the distribution monad.">
+  <meta name="author" content="J. Michael Constans">
+  <meta property="og:title" content="The Category Theory of 'Outrageously Large Neural Networks' — J. Michael Constans">
+  <meta property="og:description" content="Shazeer, Mirhoseini, et al.'s 'Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer' gets much easier to read once you see conditional computation as swapping products for coproducts, and the gate as a Kleisli arrow of the distribution monad.">
+  <meta property="og:url" content="https://constans.dev/writing/ct-of-outrageously-large-neural-networks/">
+  <meta property="og:type" content="article">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/site.cae6143b.css">
+  <link rel="stylesheet" href="/whitepaper.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"
+    onload="renderMathInElement(document.querySelector('.post-body') || document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}, {left: '\\[', right: '\\]', display: true}, {left: '\\(', right: '\\)', display: false}], throwOnError: false});"></script>
+</head>
+
+<body>
+  <div class="page">
+    <header class="top">
+  <div class="id"><a href="/" class="naked">jmc<span class="dot">@</span>constans.dev</a></div>
+  <nav aria-label="Primary">
+      <a href="/projects/">work</a>
+      <a href="/writing/" aria-current="page">writing</a>
+    <a href="/maintenance.html">portal</a>
+  </nav>
+</header>
+
+
+    <main>
+      <div class="post-sidekick">
+        <aside class="meta">
+          <div class="row"><span class="l">kind</span><span class="v">note</span></div>
+          <div class="row"><span class="l">date</span><span class="v">2026 jul 02</span></div>
+          <div class="row"><span class="l">read</span><span class="v">20 min</span></div>
+          <div class="row"><span class="l">tags</span><span class="v">ai · llm · category-theory · mixture-of-experts · philosophy · paper-club</span></div>
+          <div class="row"><span class="l">— —</span><span class="v"><a href="/writing/">← all writing</a></span></div>
+        </aside>
+        <article class="post">
+          <header class="post-head">
+            <h1>The Category Theory of 'Outrageously Large Neural Networks'<span class="dot">.</span></h1>
+          </header>
+          <div class="post-body">
+            <p>The Sparsely-Gated Mixture-of-Experts (MoE) paper makes one central
+move. It takes a layer that <em>computes everything and then mixes</em> and
+turns it into a layer that <em>routes, and then computes only what was
+routed to</em>. Category theory has a precise name for each of these
+shapes: the first is a <strong>product</strong>, the second is a <strong>coproduct</strong>.</p>
+<p>What makes the paper interesting from this angle is that in
+$\mathbf{Vect}$, the category neural networks mostly live in, finite
+products and coproducts are <em>the same object</em>: the <strong>biproduct</strong>
+$\oplus$. So as equations, a dense mixture and a sparse mixture are
+indistinguishable. A gate value of $0$ just multiplies an expert's
+output by zero. As computations, they are very different, and the
+1000x capacity gain lives in that difference.</p>
+<p>Below I go through the paper's constructions one at a time and give
+each its categorical reading.</p>
+<hr />
+<h3>1. Dense vs. Sparse: Product vs. Coproduct</h3>
+<p>The MoE layer's output (the paper's Eq. 1) is</p>
+<p>$$y = \sum_{i=1}^{n} G(x)_i , E_i(x)$$</p>
+<p>with experts $E_i : X \to Y$ and a gate $G : X \to \mathbb{R}^n$.</p>
+<h4>A. The dense reading: the product</h4>
+<p>Read literally, this formula factors through the <strong>product</strong> of the
+experts:</p>
+<p>$$X \xrightarrow{;\langle G,; \langle E_1, \dots, E_n \rangle \rangle;} \mathbb{R}^n \times Y^n \xrightarrow{;\text{pair};} Y$$</p>
+<p>The tupling $\langle E_1, \dots, E_n \rangle : X \to Y^n$ is the
+universal map into a product. Its universal property says it is
+determined by <em>all</em> of its components, so you have to compute every
+$E_i(x)$. The final pairing $(g, \vec{y}) \mapsto \sum_i g_i y_i$
+then collapses the tuple back into $Y$. This is the softmax gating of
+Jordan &amp; Jacobs (the paper's Eq. 2): every expert runs on every input.</p>
+<h4>B. The sparse reading: the coproduct</h4>
+<p>Now suppose the gate makes a <em>hard</em> choice $r(x) \in {1, \dots, n}$
+(top-1 routing). The layer then factors through the <strong>coproduct</strong>:</p>
+<p>$$X \xrightarrow{;\langle r, \text{id} \rangle;} \coprod_{i=1}^{n} X \xrightarrow{;[E_1, \dots, E_n];} Y$$</p>
+<p>The first map tags $x$ with the injection $\iota_{r(x)}$. The
+copairing $[E_1, \dots, E_n]$ is the universal map <em>out of</em> a
+coproduct, and its universal property says that on the summand
+$\iota_i$ it is exactly $E_i$ and nothing else. <strong>The copairing only
+evaluates the branch you are in.</strong> That one sentence is all of
+conditional computation.</p>
+<h4>C. Why the paper can have it both ways</h4>
+<p>In $\mathbf{Vect}$, $Y^n \cong Y \oplus \cdots \oplus Y \cong \coprod
+Y$. The product and the coproduct coincide, so the same formula can
+be read either way. Equationally, the sparse layer is just the dense
+layer with most gate entries set to $0$. Operationally, a zero entry
+in the product reading is computed and then thrown away, while in the
+coproduct reading it is never computed at all.</p>
+<p>So the paper's approach comes down to this: <strong>keep the algebra of
+biproducts (so everything is still differentiable and composable), but
+schedule it as a coproduct (so cost scales with the branch taken, not
+with the number of branches).</strong></p>
+<hr />
+<h3>2. The Gate as a Kleisli Arrow of the Distribution Monad</h3>
+<p>Top-$k$ routing with $k &gt; 1$ is neither a hard choice nor a dense
+mix. The categorical tool for it is the <strong>finite distribution monad</strong>
+$\mathcal{D}$ on $\mathbf{Set}$. $\mathcal{D}(A)$ is the set of finitely
+supported probability distributions on $A$; the unit $\eta$ sends $a$
+to the point mass $\delta_a$; the multiplication $\mu$ flattens a
+distribution over distributions into a single one.</p>
+<p>The noisy top-$k$ gate (Eqs. 3–5)</p>
+<p>$$G(x) = \text{Softmax}(\text{KeepTopK}(H(x), k))$$</p>
+<p>is non-negative and sums to $1$, so it is a <strong>Kleisli arrow</strong>
+$G : X \to \mathcal{D}(n)$, where $n = {1, \dots, n}$ indexes the
+experts. KeepTopK makes sure the support has at most $k$ points.</p>
+<p>Any real vector space $Y$ is an <strong>Eilenberg–Moore algebra</strong> for
+$\mathcal{D}$. It is a convex space, with structure map
+$\alpha : \mathcal{D}(Y) \to Y$ given by $\sum_j p_j \delta_{y_j}
+\mapsto \sum_j p_j y_j$ (take the expectation). With these pieces the
+whole MoE layer is the composite</p>
+<p>$$X \xrightarrow{;\langle G, \text{id} \rangle;} \mathcal{D}(n) \times X \xrightarrow{;\text{st};} \mathcal{D}(n \times X) \xrightarrow{;\mathcal{D}([E_i]);} \mathcal{D}(Y) \xrightarrow{;\alpha;} Y$$</p>
+<p>where $\text{st}$ is the monad's strength and $n \times X \cong
+\coprod_{i} X$ is the coproduct from §1.B.</p>
+<p>The key observation is about the third arrow. <strong>$\mathcal{D}$ acts on
+a map by pushing each support point forward</strong>, so
+$\mathcal{D}([E_i])$ evaluates $[E_i]$ only at the points in the
+support of $G(x)$. The cost of the layer is therefore proportional to
+$\lvert \text{supp}, G(x) \rvert = k$ and does not depend on $n$.
+Softmax gating has full support, so it pays for all $n$. Noisy top-$k$
+gating restricts the gate to the subfunctor $\mathcal{D}_{\le k}
+\subseteq \mathcal{D}$ of distributions with at most $k$ support
+points. Restricting to that subfunctor <em>is</em> the sparsity.</p>
+<p>This picture also tells you that KeepTopK is a <strong>forgetting</strong> map in
+exactly the sense of the companion note on <em>Scaling Discovery Requires
+Forgetting</em>. It is an idempotent retraction of $\mathbb{R}^n$ onto
+"vectors with at most $k$ finite entries", and it throws away the
+$n-k$ losing scores completely.</p>
+<hr />
+<h3>3. Hierarchical MoE is Monad Multiplication</h3>
+<p>Appendix B defines a two-level MoE: a primary gate $G_{primary} : X
+\to \mathcal{D}(a)$ picks among $a$ groups, and each group $i$ has its
+own secondary gate $G_i : X \to \mathcal{D}(b)$ over $b$ experts. The
+output is</p>
+<p>$$y_H = \sum_{i=1}^{a} \sum_{j=1}^{b} G_{primary}(x)_i \cdot G_i(x)_j \cdot E_{i,j}(x)$$</p>
+<p>The coefficients $G_{primary}(x)_i \cdot G_i(x)_j$ are exactly what
+you get from <strong>Kleisli composition</strong>. Apply the secondary gates inside
+the primary distribution to get an element of
+$\mathcal{D}(\mathcal{D}(a \times b))$, then flatten with $\mu$:</p>
+<p>$$\mu\Big( \sum_i G_{primary}(x)_i , \delta_{,\sum_j G_i(x)_j , \delta_{(i,j)}} \Big) = \sum_{i,j} G_{primary}(x)_i , G_i(x)_j , \delta_{(i,j)} \in \mathcal{D}(a \times b)$$</p>
+<p>So a hierarchical MoE is an ordinary MoE over the $a \cdot b$ leaves,
+with a gate that has been <em>factored</em>. Because $\mu$ is associative,
+any depth of hierarchy flattens to one gate over the leaves. This fits
+the paper's footnote: "We have not found the need for deeper
+hierarchies." Depth changes how the gate is computed (the branching
+factor), not what it can express.</p>
+<p>The load metric shows the same structure. The paper defines</p>
+<p>$$Load_H(X)_{i,j} = \frac{Load_{primary}(X)_i \cdot Load_i(X^{(i)})_j}{\lvert X^{(i)} \rvert}$$</p>
+<p>This is the chain rule $P(i, j) = P(i) \cdot P(j \mid i)$: a marginal
+times a conditional, which is a <strong>disintegration</strong> in the language of
+Markov categories. The paper remarks that the "simpler" formula
+$Load_i(X_i)_j$ "would not have a gradient with respect to the
+primary gating network". Categorically, that formula keeps only the
+conditional and drops the marginal, so it can't see the first factor
+of the composite.</p>
+<hr />
+<h3>4. The Gate as a Partition of Unity</h3>
+<p>There is also a geometric reading. For each expert, define the region
+where it is active:</p>
+<p>$$U_i = {, x \in X : G(x)_i &gt; 0 ,}$$</p>
+<p>Under top-$k$ gating every $x$ lies in exactly $k$ of these regions,
+so ${U_i}$ is a <strong>cover</strong> of the input space. The gate values
+satisfy</p>
+<ul>
+<li>$G_i \ge 0$,</li>
+<li>$\sum_i G_i = 1$,</li>
+<li>$\text{supp}, G_i \subseteq U_i$.</li>
+</ul>
+<p>That is precisely the definition of a <strong>partition of unity subordinate
+to the cover ${U_i}$</strong>. The MoE output $\sum_i G_i E_i$ is then
+the standard partition-of-unity construction: take local functions
+$E_i|_{U_i}$, one per patch, and blend them into a global function.</p>
+<p>This framing explains two things in the paper.</p>
+<ul>
+<li><strong>Experts specialize.</strong> Appendix E's Table 9 shows experts that fire
+on, for example, "innovation / research / technology" contexts. In
+this framing, specialization is the cover becoming <em>semantically
+meaningful</em>: each $U_i$ is a region of meaning, and $E_i$ only
+needs to be a good function <em>on that patch</em>. Strict sheaf gluing
+requires local sections to agree on overlaps. A partition of unity
+needs no agreement, because it averages. That is why experts can
+disagree and the layer still works.</li>
+<li><strong>The "theoretically scary discontinuities."</strong> A real partition of
+unity is smooth, and each $G_i$ goes to zero gradually at the
+boundary of its patch. KeepTopK does not do that. At $\partial U_i$,
+when expert $i$ drops out of the top $k$, $G_i$ jumps from a
+positive value straight to $0$. The gate is a partition of unity
+everywhere <em>except</em> at the patch boundaries, and the boundaries are
+exactly the discontinuities the authors flag (and then report
+aren't a problem in practice).</li>
+</ul>
+<p>When $k = 1$ the cover becomes a <strong>partition</strong>, $X \cong \coprod_i
+U_i$, and the construction reduces to the copairing of §1.B: no
+blending, only routing.</p>
+<hr />
+<h3>5. Noise as Smoothing: Moving to a Kleisli Category of Kernels</h3>
+<p>The noise term in Eq. 4,</p>
+<p>$$H(x)_i = (x \cdot W_g)_i + \text{StandardNormal}() \cdot \text{Softplus}((x \cdot W_{noise})_i)$$</p>
+<p>matters a lot from a categorical point of view.</p>
+<p>Backpropagation is functorial. In "Backprop as Functor" (Fong, Spivak,
+Tuyéras) and in reverse-derivative categories (Cockett et al.),
+gradient-based learning is a functor out of a category of
+<strong>smooth parametric maps</strong>. KeepTopK is not a smooth map, so the
+membership indicator $\mathbb{1}[, i \in \text{top-}k(H(x)) ,]$
+is not a morphism in that category, and the number of examples routed
+to each expert can't be differentiated.</p>
+<p>The noise moves the problem into a different category. With noise,
+$H$ is a <strong>Markov kernel</strong> $X \rightsquigarrow \mathbb{R}^n$, an arrow
+in the Kleisli category of the Giry monad. Composing the kernel with
+the discontinuous indicator gives a kernel $X \rightsquigarrow
+{0,1}$, and the probability that it outputs $1$ is smooth in $x$:</p>
+<p>$$P(x, i) = \Phi\Big(\frac{(x \cdot W_g)_i - \text{kth\_excluding}(H(x), k, i)}{\text{Softplus}((x \cdot W_{noise})_i)}\Big)$$</p>
+<p>Convolving a step function with a Gaussian gives the Gaussian CDF
+$\Phi$. In categorical terms: <strong>a deterministic map that isn't a
+morphism of the smooth category becomes, after you randomize its
+input, a kernel whose expectation is a smooth morphism.</strong> The
+$Load(X)_i = \sum_x P(x, i)$ estimator of Appendix A is exactly that
+expectation, and its differentiability is the reason the noise is
+there. The paper says so directly: "This is the purpose of the noise
+term."</p>
+<p>(The paper resamples only coordinate $i$'s noise and holds the others
+fixed. That is conditioning on the other noise coordinates. You can
+read it as a partial disintegration of the joint kernel, but nothing
+in the argument depends on that refinement.)</p>
+<hr />
+<h3>6. Parameters in the Product, Compute in the Projection</h3>
+<p>Now look at the parameters instead of the activations. In the
+$\mathbf{Para}$ construction, a layer is a map $P \times X \to Y$
+together with its parameter object $P$. For the MoE layer:</p>
+<p>$$P_{\text{MoE}} = P_G \times \prod_{i=1}^{n} P_i$$</p>
+<p>The parameter object is a <strong>product</strong>, and <em>capacity</em> in the paper's
+sense, "the capacity of a neural network to absorb information", grows
+with this product. Adding experts adds factors.</p>
+<p>On a single input $x$ with active set $S(x) = \text{supp}, G(x)$,
+the forward pass reads only the projection</p>
+<p>$$\pi_{S(x)} : P_G \times \prod_{i=1}^{n} P_i \longrightarrow P_G \times \prod_{i \in S(x)} P_i$$</p>
+<p>On the backward pass, the reverse derivative gives a zero cotangent on
+every factor outside $S(x)$. As a lens, the MoE layer's backward map
+factors through the cotangent space of the <em>projected</em> parameters.</p>
+<p>Product projection is the forgetting map in §2.C of the companion
+note. The MoE layer's design principle is to <strong>store parameters in
+the full product and compute through a $k$-factor projection that
+depends on $x$.</strong> The 137-billion-parameter model is the size of the
+product; the FLOPs per token are set by the size of the projection.
+The paper's headline result is that you can grow the first by 1000x
+while the second barely moves.</p>
+<hr />
+<h3>7. Batches: Routing as a Span</h3>
+<p>The performance sections (§3 of the paper) are about batches, and
+batches have a clean categorical description too.</p>
+<h4>A. Routing is a relation, i.e. a span</h4>
+<p>Fix a batch $B$ and the set of experts $n$. One routing step is a
+relation $R \subseteq B \times n$ ("example $b$ is sent to expert
+$i$"), which is a <strong>span</strong></p>
+<p>$$B \xleftarrow{;p;} R \xrightarrow{;q;} n$$</p>
+<p>There are two ways to impose sparsity, one on each leg:</p>
+<ul>
+<li><strong>Token choice (noisy top-$k$, §2):</strong> every fibre of $p$ has size
+exactly $k$. Each example picks $k$ experts.</li>
+<li><strong>Expert choice (the batchwise mask, Appendix F):</strong> every fibre of
+$q$ has size exactly $m = k\lvert B \rvert / n$. Each expert picks
+$m$ examples.</li>
+</ul>
+<p>Counting $R$ both ways gives $\lvert R \rvert = k\lvert B \rvert =
+mn$, which is why the paper chose that value of $m$: it is the only
+one consistent with the span. Token choice and expert choice are the
+same span with the role of the legs swapped. Expert-choice routing
+later became a separate line of MoE work, and here it already appears
+as the transpose of the main construction.</p>
+<h4>B. Dispatch and combine are reindexing</h4>
+<p>A family of sets over $n$ is the same thing as an $n$-tuple of sets
+($\mathbf{Set}/n \simeq \mathbf{Set}^n$). Looking at $R$ through $q$
+gives the <strong>per-expert batches</strong>: the fibre $q^{-1}(i)$ is what expert
+$i$ actually processes. The all-to-all communication step in an MoE
+implementation is this change of perspective, from "$R$ over $B$" to
+"$R$ over $n$". The combine step goes back: a weighted dependent sum
+along $p$ adds up each example's expert outputs.</p>
+<h4>C. The shrinking batch problem</h4>
+<p>With token choice, the average fibre of $q$ has size $k\lvert B \rvert
+/ n$. Adding experts makes every expert's batch smaller. The paper's
+fix is to take a <strong>coproduct of batches</strong>: $d$ data-parallel replicas
+each contribute a batch $B_r$, and the layer routes the combined
+batch $B_1 + \cdots + B_d$, so each fibre of $q$ grows to about $kbd/n$.
+Treating the timesteps of a sequence as one batch ("convolutionality")
+is the same move, a coproduct over positions. In both cases the
+remedy is to make the domain of the span bigger so that fibres over
+$n$ get bigger.</p>
+<h4>D. Balancing is about the pushforward measure</h4>
+<p>The empirical distribution on $B$ can be pushed forward to $n$ in two
+different ways:</p>
+<ul>
+<li>along the gate's weights, which gives $Importance(X) = \sum_x G(x)$
+(Eq. 6), the total gate <em>mass</em> per expert;</li>
+<li>along the support indicator (smoothed as in §5), which gives
+$Load(X)$, the <em>number of examples</em> per expert.</li>
+</ul>
+<p>Each balancing loss penalizes $CV^2$, a measure of how far one of
+these pushforwards is from uniform on $n$. Since they are different
+pushforwards, matching one doesn't control the other. The paper's
+example of "a few examples with large weights" versus "many examples
+with small weights" is a pair of measures with equal mass and unequal
+counts.</p>
+<p>The failure mode the losses guard against also has a clean
+description. Without them, the routing map $q$ <strong>collapses onto a
+small image</strong>. The gate only ever sends examples to a few experts, and
+the factors of $\prod_i P_i$ outside that image never get a
+gradient (see §6). The paper notes this is self-reinforcing: experts
+in the image get trained, so they get chosen more. Table 6 shows the
+cost. With no balancing loss, $CV(Load) = 3.01$, the most loaded
+expert carries $17.8\times$ the mean load, and test perplexity is
+$39.8$. With either loss it is $35.6$–$35.7$.</p>
+<hr />
+<h3>8. Naturality, and Why the Batchwise Mask Breaks at Inference</h3>
+<p>Appendix F has a problem that is really about <strong>naturality</strong>. Call a
+routing rule $\rho$ something that assigns each batch $B$ a relation
+$R_B \subseteq B \times n$. A rule is <strong>per-example</strong> exactly when it
+commutes with taking sub-batches: for every inclusion $\iota : B'
+\hookrightarrow B$,</p>
+<p>$$R_{B'} = (\iota \times \text{id}_n)^{-1}(R_B)$$</p>
+<p>So routing a sub-batch is the same as routing the full batch and
+restricting. Put differently, $\rho$ is natural with respect to the
+category of finite batches and inclusions.</p>
+<ul>
+<li>Top-$k$ and the threshold mask $M_{threshold}(x, T)$ are natural.
+Whether example $b$ goes to expert $i$ depends only on $b$.</li>
+<li>The batchwise mask $M_{batchwise}(X, m)$ is <strong>not</strong> natural. Whether
+$b$ makes it into expert $i$'s top $m$ depends on everything else in
+the batch.</li>
+</ul>
+<p>At inference you may only have a batch of size one, and an unnatural
+rule has no well-defined restriction to it. That is the same issue
+that makes BatchNorm need separate inference statistics, which the
+paper points out by citing Ioffe &amp; Szegedy. The paper's fix is to
+learn per-expert thresholds $T$ with the loss $L_{batchwise}$ (Eq.
+20), which is minimized when the natural rule $M_{threshold}$ agrees
+with the unnatural one $M_{batchwise}$. In effect it <strong>learns the
+best natural approximation</strong> to a rule that isn't natural, so the
+model can be evaluated one example at a time.</p>
+<hr />
+<h3>9. What the Categorical View Does Not See</h3>
+<p>Most of the paper is engineering, and the reason is structural. Every
+construction above is <strong>invisible to the equational theory of
+$\mathbf{Vect}$</strong>. Since $\oplus$ is a biproduct, there is no equation
+that tells a sparse MoE apart from a dense one with zero gates.</p>
+<ul>
+<li><strong>Network bandwidth (§3.2):</strong> the requirement that an expert's
+compute-to-I/O ratio, roughly its hidden-layer size, exceed the
+device's compute-to-network ratio is a fact about hardware, not
+about morphisms.</li>
+<li><strong>GPUs prefer arithmetic to branching:</strong> in categorical terms, the
+hardware would rather evaluate the product than the coproduct. The
+paper's design (few, large experts and large combined batches) makes
+each branch of the coproduct big enough that branching on hardware
+pays off.</li>
+<li><strong>Memory and out-of-memory errors:</strong> the paper initializes $W_g$
+and $W_{noise}$ to zero so the initial load is balanced, purely to
+avoid running out of memory before the soft constraints take
+effect.</li>
+</ul>
+<p>So the categorical lens describes <strong>what</strong> the MoE layer computes and
+<strong>why it can be trained</strong> (the distribution monad, partitions of
+unity, smoothing kernels, natural routing). It does not explain <strong>why
+it is fast</strong>. The speed comes from choosing, among the many ways to
+schedule one biproduct, the way that is cheapest on real hardware.</p>
+<hr />
+<h3>Summary</h3>
+<table><thead><tr><th>Paper construct</th><th>Categorical reading</th></tr></thead><tbody>
+<tr><td>Dense softmax mixture</td><td>Tupling into a product $Y^n$, then pairing</td></tr>
+<tr><td>Sparse routing (top-1)</td><td>Tagging into a coproduct $\coprod X$, then copairing $[E_i]$</td></tr>
+<tr><td>Noisy top-$k$ gate $G$</td><td>Kleisli arrow $X \to \mathcal{D}_{\le k}(n)$</td></tr>
+<tr><td>Output $\sum_i G_i E_i$</td><td>Eilenberg–Moore algebra $\alpha : \mathcal{D}(Y) \to Y$</td></tr>
+<tr><td>KeepTopK</td><td>Idempotent forgetting of $n-k$ scores</td></tr>
+<tr><td>Hierarchical MoE</td><td>Kleisli composition, monad multiplication $\mu$</td></tr>
+<tr><td>$Load_H$ formula</td><td>Disintegration: marginal $\times$ conditional</td></tr>
+<tr><td>Gate values over active regions</td><td>Partition of unity subordinate to a cover</td></tr>
+<tr><td>Expert specialization</td><td>The cover becoming semantically meaningful</td></tr>
+<tr><td>Gaussian noise + $\Phi$</td><td>Markov kernel whose expectation is smooth</td></tr>
+<tr><td>Capacity vs. compute</td><td>Product of parameters vs. $x$-dependent projection</td></tr>
+<tr><td>Routing a batch</td><td>A span $B \leftarrow R \rightarrow n$</td></tr>
+<tr><td>Token vs. expert choice</td><td>Fixing fibre sizes over $B$ vs. over $n$</td></tr>
+<tr><td>Mixing data and model parallelism</td><td>Coproduct of batches to enlarge fibres over $n$</td></tr>
+<tr><td>Importance vs. Load</td><td>Two different pushforwards of the batch measure</td></tr>
+<tr><td>Batchwise mask $\to$ threshold mask</td><td>Learning a natural approximation to an unnatural rule</td></tr>
+</tbody></table>
+<h3>Reference</h3>
+<ul>
+<li><strong>Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer</strong><br />
+Noam Shazeer, Azalia Mirhoseini, Krzysztof Maziarz, Andy Davis, Quoc Le, Geoffrey Hinton, and Jeff Dean.<br />
+<em>International Conference on Learning Representations (ICLR)</em> (2017). <em>arXiv preprint arXiv:1701.06538</em>.<br />
+[<a href="https://arxiv.org/pdf/1701.06538">PDF</a>] • [<a href="https://arxiv.org/abs/1701.06538">arXiv</a>]</li>
+</ul>
+<details>
+<summary>BibTeX</summary>
+<pre style="background-color:#2b303b;">
+<code><span style="color:#b48ead;">@misc</span><span style="color:#c0c5ce;">{shazeer2017outrageouslylargeneuralnetworks,
+</span><span style="color:#c0c5ce;">  </span><span style="color:#a3be8c;">title         </span><span style="color:#c0c5ce;">= {</span><span style="color:#a3be8c;">Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer</span><span style="color:#c0c5ce;">},
+</span><span style="color:#c0c5ce;">  </span><span style="color:#a3be8c;">author        </span><span style="color:#c0c5ce;">= {</span><span style="color:#a3be8c;">Noam Shazeer and Azalia Mirhoseini and Krzysztof Maziarz and Andy Davis and Quoc Le and Geoffrey Hinton and Jeff Dean</span><span style="color:#c0c5ce;">},
+</span><span style="color:#c0c5ce;">  </span><span style="color:#a3be8c;">year          </span><span style="color:#c0c5ce;">= {</span><span style="color:#a3be8c;">2017</span><span style="color:#c0c5ce;">},
+</span><span style="color:#c0c5ce;">  </span><span style="color:#a3be8c;">eprint        </span><span style="color:#c0c5ce;">= {</span><span style="color:#a3be8c;">1701.06538</span><span style="color:#c0c5ce;">},
+</span><span style="color:#c0c5ce;">  </span><span style="color:#a3be8c;">archivePrefix </span><span style="color:#c0c5ce;">= {</span><span style="color:#a3be8c;">arXiv</span><span style="color:#c0c5ce;">},
+</span><span style="color:#c0c5ce;">  </span><span style="color:#a3be8c;">primaryClass  </span><span style="color:#c0c5ce;">= {</span><span style="color:#a3be8c;">cs.LG</span><span style="color:#c0c5ce;">},
+</span><span style="color:#c0c5ce;">  </span><span style="color:#a3be8c;">url           </span><span style="color:#c0c5ce;">= {</span><span style="color:#a3be8c;">https://arxiv.org/abs/1701.06538</span><span style="color:#c0c5ce;">}
+</span><span style="color:#c0c5ce;">}
+</span></code></pre>
+</details>
+
+          </div>
+        </article>
+      </div>
+    </main>
+    <footer class="site">
+  <div class="lf">© 2026 J. Michael Constans</div>
+  <div class="rt">
+    <a href="/terms/privacy-policy/">privacy</a>
+    <span class="sep">·</span>
+    <a href="/terms/t-o-s/">terms</a>
+    <span class="sep">·</span>
+    <a href="/security/policy.txt">security.txt</a>
+    <span class="sep">·</span>
+    <a href="/publickey/">pgp 52E0…9355</a>
+  </div>
+</footer><script>
+  (function () {
+    document.querySelectorAll('.post-body, .wp-body').forEach(function (body) {
+      var ps = body.querySelectorAll(':scope > p');
+      if (!ps.length) return;
+      var last = ps[ps.length - 1];
+      // Walk to the deepest last child so a trailing <em>.</em> still works.
+      var node = last;
+      while (node.lastChild && node.lastChild.nodeType !== 3) node = node.lastChild;
+      var tn = node.lastChild;
+      if (!tn || tn.nodeType !== 3) return;
+      var txt = tn.nodeValue.replace(/\s+$/, '');
+      var ch = txt.slice(-1);
+      if (ch !== '.' && ch !== '?') return;
+      var cls = ch === '?' ? 'qm' : 'dot';
+      tn.nodeValue = txt.slice(0, -1);
+      var span = document.createElement('span');
+      span.className = cls;
+      span.textContent = ch;
+      node.appendChild(span);
+    });
+  })();
+</script>
+
+  </div>
+</body>
+</html>

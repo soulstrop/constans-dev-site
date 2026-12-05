@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Documentation is free now — J. Michael Constans</title>
+  <meta name="description" content="LLMs collapsed the cost of writing code. They also collapsed the cost of writing documentation. That second thing matters more.">
+  <meta name="author" content="J. Michael Constans">
+  <meta property="og:title" content="Documentation is free now — J. Michael Constans">
+  <meta property="og:description" content="LLMs collapsed the cost of writing code. They also collapsed the cost of writing documentation. That second thing matters more.">
+  <meta property="og:url" content="https://constans.dev/writing/documentation-is-free-now/">
+  <meta property="og:type" content="article">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/site.cae6143b.css">
+  <link rel="stylesheet" href="/whitepaper.css">
+</head>
+
+<body>
+  <div class="page">
+    <header class="top">
+  <div class="id"><a href="/" class="naked">jmc<span class="dot">@</span>constans.dev</a></div>
+  <nav aria-label="Primary">
+      <a href="/projects/">work</a>
+      <a href="/writing/" aria-current="page">writing</a>
+    <a href="/maintenance.html">portal</a>
+  </nav>
+</header>
+
+
+    <main>
+      <div class="post-sidekick">
+        <aside class="meta">
+          <div class="row"><span class="l">kind</span><span class="v">note</span></div>
+          <div class="row"><span class="l">date</span><span class="v">2026 jul 31</span></div>
+          <div class="row"><span class="l">read</span><span class="v">4 min</span></div>
+          <div class="row"><span class="l">tags</span><span class="v">ai · agents · software · architecture</span></div>
+          <div class="row"><span class="l">— —</span><span class="v"><a href="/writing/">← all writing</a></span></div>
+        </aside>
+        <article class="post">
+          <header class="post-head">
+            <h1>Documentation is free now<span class="dot">.</span></h1>
+          </header>
+          <div class="post-body">
+            <p>The developer consensus on documentation has been stable for twenty
+years: the code is the documentation, comments rot, and maintaining
+a separate document set is overhead that nobody has time for and
+nobody trusts anyway.  That consensus was rational when it was formed.
+Writing documentation cost the same as writing code, so it competed
+with code for the same scarce resource — programmer hours — and
+code won, because code ships.</p>
+<p>LLMs changed the cost of writing code.  Everybody noticed that.
+What I think fewer people have noticed is that the same tools changed
+the cost of writing documentation by the same amount, and that changes
+what documentation is <em>for</em>.</p>
+<p>When documentation is expensive, it has to justify itself against the
+code it displaces.  It rarely can.  When documentation is effectively
+free to produce and free to maintain — because an agent can rewrite a
+roadmap or an ADR as a side effect of the commit that invalidated it —
+the economics flip.  Documentation stops being overhead and starts
+being infrastructure.</p>
+<p>Specifically, it becomes three things.</p>
+<p><strong>It is the memory your collaborator does not have.</strong> A coding agent
+starts every session cold.  It has the repository and nothing else — no
+recollection of yesterday's reasoning, no sense of which decisions are
+settled.  Every convention it needs has to be in the repo, in the place
+it will look.  This is not a hypothetical: I have watched a glossary
+entry that lacked the reason a name was rejected get re-proposed within a
+week, and a deferred finding that lived only in a gitignored handoff
+vanish when the handoff was deleted.  Context that is not written down
+does not exist, for an agent or for a new hire six months from now.</p>
+<p><strong>It eliminates duplicative inference costs.</strong>  Every time an agent
+re-derives a convention, or re-discovers a constraint, or re-argues a
+settled decision, that is tokens spent producing knowledge that already
+existed in someone's head but not in the repository.  A design-notes
+file that captures the rule "make the door refuse, rather than writing
+down a convention" saves every future session from re-learning it by
+getting it wrong.  Thirty-one ADRs with "reconsider this if" clauses
+stop thirty-one decisions from being relitigated from scratch by someone
+— human or agent — with no memory of settling them.</p>
+<p><strong>It keeps the project legible to everyone who is not the code.</strong>
+Stakeholders, maintainers, future builders, the regulatory person who
+needs to understand what the system <em>claims</em> to do — these are people
+for whom the code is not, in fact, the documentation, and never was.
+They need the roadmap, the architecture document, the glossary.  Those
+documents used to be stale within a quarter.  An agent that rewrites
+the plan as a side effect of finishing each unit of work keeps them
+true by construction.</p>
+<p>I have been experimenting with what this looks like in practice —
+a small document set where each document has one job, they
+cross-reference rather than repeat, and the cross-references are
+checked mechanically.  The methodology is built around an eight-step
+loop where the last step, the one that runs after the work feels
+finished, is the one that folds what the work taught back into the
+plan that remains.  It is the hardest step to do and the easiest to
+skip, and everything in the document set that stays short is short
+because that step ran.</p>
+<p>I wrote it up as a whitepaper: <a href="/writing/the-document-set-as-infrastructure/">The document set as
+infrastructure</a>.  The
+short version is that the filing cost we used to refuse to pay is now
+the collaboration's operating cost, and the side effect — a project
+that a new contributor can enter cold — may be the more durable
+benefit.</p>
+
+          </div>
+        </article>
+      </div>
+    </main>
+    <footer class="site">
+  <div class="lf">© 2026 J. Michael Constans</div>
+  <div class="rt">
+    <a href="/terms/privacy-policy/">privacy</a>
+    <span class="sep">·</span>
+    <a href="/terms/t-o-s/">terms</a>
+    <span class="sep">·</span>
+    <a href="/security/policy.txt">security.txt</a>
+    <span class="sep">·</span>
+    <a href="/publickey/">pgp 52E0…9355</a>
+  </div>
+</footer><script>
+  (function () {
+    document.querySelectorAll('.post-body, .wp-body').forEach(function (body) {
+      var ps = body.querySelectorAll(':scope > p');
+      if (!ps.length) return;
+      var last = ps[ps.length - 1];
+      // Walk to the deepest last child so a trailing <em>.</em> still works.
+      var node = last;
+      while (node.lastChild && node.lastChild.nodeType !== 3) node = node.lastChild;
+      var tn = node.lastChild;
+      if (!tn || tn.nodeType !== 3) return;
+      var txt = tn.nodeValue.replace(/\s+$/, '');
+      var ch = txt.slice(-1);
+      if (ch !== '.' && ch !== '?') return;
+      var cls = ch === '?' ? 'qm' : 'dot';
+      tn.nodeValue = txt.slice(0, -1);
+      var span = document.createElement('span');
+      span.className = cls;
+      span.textContent = ch;
+      node.appendChild(span);
+    });
+  })();
+</script>
+
+  </div>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Cops or plumbers? The culture of your security team matters — J. Michael Constans</title>
+  <meta name="description" content="Research-grounded systems architecture. Deterministic, audit-ready AI infrastructure for the enterprise.">
+  <meta name="author" content="J. Michael Constans">
+  <meta property="og:title" content="Cops or plumbers? The culture of your security team matters — J. Michael Constans">
+  <meta property="og:description" content="Research-grounded systems architecture. Deterministic, audit-ready AI infrastructure for the enterprise.">
+  <meta property="og:url" content="https://constans.dev/writing/are-your-it-security-people-cops-or-plumbers/">
+  <meta property="og:type" content="article">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/site.cae6143b.css">
+  <link rel="stylesheet" href="/whitepaper.css">
+</head>
+
+<body>
+  <div class="page">
+    <header class="top">
+  <div class="id"><a href="/" class="naked">jmc<span class="dot">@</span>constans.dev</a></div>
+  <nav aria-label="Primary">
+      <a href="/projects/">work</a>
+      <a href="/writing/" aria-current="page">writing</a>
+    <a href="/maintenance.html">portal</a>
+  </nav>
+</header>
+
+
+    <main>
+      <div class="post-sidekick">
+        <aside class="meta">
+          <div class="row"><span class="l">kind</span><span class="v">note</span></div>
+          <div class="row"><span class="l">date</span><span class="v">2026 apr 29</span></div>
+          <div class="row"><span class="l">read</span><span class="v">3 min</span></div>
+          <div class="row"><span class="l">tags</span><span class="v">industrial-organization</span></div>
+          <div class="row"><span class="l">— —</span><span class="v"><a href="/writing/">← all writing</a></span></div>
+        </aside>
+        <article class="post">
+          <header class="post-head">
+            <h1>Cops or plumbers<span class="qm">?</span> The culture of your security team matters</h1>
+          </header>
+          <div class="post-body">
+            <p>Now that LLMs are flipping the table on so much of what we knew about
+IT best practices, and we are struggling to feel at all confident that
+we're not exposing ourselves to new unknown risks when we add
+inference engines to our pipelines, my mind came to think about the
+many models adopted by organizations to deal with these issues. I've
+found it to be a telling indicator of organizational culture.  Does
+your security team see themselves as cops or plumbers?</p>
+<p>I've encountered both types.  The "cops" have the job of protecting the
+company's assets, a truly vital role.  But one that is subject to all
+the pressures and incentives that their real world analogs are subject
+to.  I certainly am not one to say ACAB, but that sobriquet did not
+come out of nowhere.  It was blowback from a community that felt the
+chaffing from constantly running into boundaries that weren't
+responsive to changing contexts.</p>
+<p>OTOH those that considered themselves plumbers, whom I mostly
+encounter in companies in genesis or startup mode, consider
+themselves equal partners with everyone else trying to create business
+value.  Like a plumber, they have an area of responsibility, but that
+area has to serve the needs of the company.  You want sufficient
+capacity, you don't want leaks, and if you suddenly have the need for
+a swimming pool on the roof, they're going to figure out how to
+provide it without compromising the rest of the plumbing.</p>
+
+          </div>
+        </article>
+      </div>
+    </main>
+    <footer class="site">
+  <div class="lf">© 2026 J. Michael Constans</div>
+  <div class="rt">
+    <a href="/terms/privacy-policy/">privacy</a>
+    <span class="sep">·</span>
+    <a href="/terms/t-o-s/">terms</a>
+    <span class="sep">·</span>
+    <a href="/security/policy.txt">security.txt</a>
+    <span class="sep">·</span>
+    <a href="/publickey/">pgp 52E0…9355</a>
+  </div>
+</footer><script>
+  (function () {
+    document.querySelectorAll('.post-body, .wp-body').forEach(function (body) {
+      var ps = body.querySelectorAll(':scope > p');
+      if (!ps.length) return;
+      var last = ps[ps.length - 1];
+      // Walk to the deepest last child so a trailing <em>.</em> still works.
+      var node = last;
+      while (node.lastChild && node.lastChild.nodeType !== 3) node = node.lastChild;
+      var tn = node.lastChild;
+      if (!tn || tn.nodeType !== 3) return;
+      var txt = tn.nodeValue.replace(/\s+$/, '');
+      var ch = txt.slice(-1);
+      if (ch !== '.' && ch !== '?') return;
+      var cls = ch === '?' ? 'qm' : 'dot';
+      tn.nodeValue = txt.slice(0, -1);
+      var span = document.createElement('span');
+      span.className = cls;
+      span.textContent = ch;
+      node.appendChild(span);
+    });
+  })();
+</script>
+
+  </div>
+</body>
+</html>
