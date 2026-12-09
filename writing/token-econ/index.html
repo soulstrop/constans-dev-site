@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Token Econ — J. Michael Constans</title>
+  <meta name="description" content="aka Model pricing">
+  <meta name="author" content="J. Michael Constans">
+  <meta property="og:title" content="Token Econ — J. Michael Constans">
+  <meta property="og:description" content="aka Model pricing">
+  <meta property="og:url" content="https://constans.dev/writing/token-econ/">
+  <meta property="og:type" content="article">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/site.4ebb5367.css">
+  <link rel="stylesheet" href="/whitepaper.css">
+</head>
+
+<body>
+  <div class="page">
+    <header class="top">
+  <div class="id"><a href="/" class="naked">jmc<span class="dot">@</span>constans.dev</a></div>
+  <nav aria-label="Primary">
+      <a href="/projects/">work</a>
+      <a href="/writing/" aria-current="page">writing</a>
+      <a href="/client/">portal</a>
+  </nav>
+</header>
+
+
+    <main>
+      <div class="post-sidekick">
+        <aside class="meta">
+          <div class="row"><span class="l">kind</span><span class="v">note</span></div>
+          <div class="row"><span class="l">date</span><span class="v">2026 jun 02</span></div>
+          <div class="row"><span class="l">read</span><span class="v"></span></div>
+          <div class="row"><span class="l">tags</span><span class="v">llm · economics · snark</span></div>
+          <div class="row"><span class="l">— —</span><span class="v"><a href="/writing/">← all writing</a></span></div>
+        </aside>
+        <article class="post">
+          <header class="post-head">
+            <h1>Token Econ<span class="dot">.</span></h1>
+          </header>
+          <div class="post-body">
+            <p>Just like any commercial gaming platform, a company has many
+incentives to replace recognizable units of value like dollars and
+cents with some fiat that allows them to arbitrarily change the value
+at will.  With LLMs it gets worse.  Not only do they arbitrarily
+define tokens as having a certain value, that value will vary among
+multiple models published by the same company.  It may change between
+versions of the same model.  It feels nice when the old models get
+"cheaper", but it's all an illusion.  Especially since they are also
+in control of the tokenization process.  As Tom Waits<sup>*</sup> says in <em>Step
+Right Up</em> <a href="https://www.youtube.com/watch?v=kTdScE3Rqh8">"The large print giveth, the small print taketh
+away."</a></p>
+<p><sup>*</sup><sub>While researching in which song Tom Waits sang this lyric, I discovered
+that Tex Williams &amp; His Western Caravan had a whole song titled <a href="https://www.youtube.com/watch?v=Fh6wW7i0JsQ"><em>The
+Big Print Giveth (And The Little Print Taketh
+Away)</em></a>  Give me Tom Waits
+anytime, but credit where credit is due.</sub></p>
+
+          </div>
+        </article>
+      </div>
+    </main>
+    <footer class="site">
+  <div class="lf">© 2026 J. Michael Constans</div>
+  <div class="rt">
+    <a href="/terms/privacy-policy/">privacy</a>
+    <span class="sep">·</span>
+    <a href="/terms/t-o-s/">terms</a>
+    <span class="sep">·</span>
+    <a href="/security/policy.txt">security.txt</a>
+    <span class="sep">·</span>
+    <a href="/publickey/">pgp 52E0…9355</a>
+  </div>
+</footer><script>
+  (function () {
+    document.querySelectorAll('.post-body, .wp-body').forEach(function (body) {
+      var ps = body.querySelectorAll(':scope > p');
+      if (!ps.length) return;
+      var last = ps[ps.length - 1];
+      // Walk to the deepest last child so a trailing <em>.</em> still works.
+      var node = last;
+      while (node.lastChild && node.lastChild.nodeType !== 3) node = node.lastChild;
+      var tn = node.lastChild;
+      if (!tn || tn.nodeType !== 3) return;
+      var txt = tn.nodeValue.replace(/\s+$/, '');
+      var ch = txt.slice(-1);
+      if (ch !== '.' && ch !== '?') return;
+      var cls = ch === '?' ? 'qm' : 'dot';
+      tn.nodeValue = txt.slice(0, -1);
+      var span = document.createElement('span');
+      span.className = cls;
+      span.textContent = ch;
+      node.appendChild(span);
+    });
+  })();
+</script>
+
+  </div>
+</body>
+</html>

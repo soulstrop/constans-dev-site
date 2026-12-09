@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Categorical learners and governance for insurance contracts — J. Michael Constans</title>
+  <meta name="description" content="We develop a category-theoretic treatment of insurance contracts in which policies, endorsements, and claim events are objects and morphisms in a structured category. Claim resolution is recast as composition of morphisms, yielding a deterministic and auditable semantics for contract execution. Worked examples are drawn from the `categorical-insurance` reference implementation, which exposes the constructions described here as a small embedded DSL. A category-theoretic model of insurance contracts; deterministic, auditable claim resolution via composable morphisms.">
+  <meta name="author" content="J. Michael Constans">
+  <meta property="og:title" content="Categorical learners and governance for insurance contracts — J. Michael Constans">
+  <meta property="og:description" content="We develop a category-theoretic treatment of insurance contracts in which policies, endorsements, and claim events are objects and morphisms in a structured category. Claim resolution is recast as composition of morphisms, yielding a deterministic and auditable semantics for contract execution. Worked examples are drawn from the `categorical-insurance` reference implementation, which exposes the constructions described here as a small embedded DSL. A category-theoretic model of insurance contracts; deterministic, auditable claim resolution via composable morphisms.">
+  <meta property="og:url" content="https://constans.dev/writing/categorical-insurance/">
+  <meta property="og:type" content="article">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/site.4ebb5367.css">
+  <link rel="stylesheet" href="/whitepaper.css">
+</head>
+
+<body>
+  <div class="page">
+    <header class="top">
+  <div class="id"><a href="/" class="naked">jmc<span class="dot">@</span>constans.dev</a></div>
+  <nav aria-label="Primary">
+      <a href="/projects/">work</a>
+      <a href="/writing/" aria-current="page">writing</a>
+      <a href="/client/">portal</a>
+  </nav>
+</header>
+
+
+    <main>
+      <div class="post-sidekick">
+        <aside class="meta">
+          <div class="row"><span class="l">kind</span><span class="v v-accent">paper</span></div>
+          <div class="row"><span class="l">date</span><span class="v">Apr 2026</span></div>
+          <div class="row"><span class="l">tags</span><span class="v">applied-category-theory · large-language-models · bayesian-optimization · pareto-optimization · monoidal-categories · haskell · category-theory · insurance · governance</span></div>
+          <div class="row row-pdf">
+            <a class="act primary act-sm" href="https://raw.githubusercontent.com/soulstrop/categorical-insurance/main/docs/math.pdf">Read full PDF <span class="arr">↗</span></a>
+          </div>
+          <div class="row"><span class="l">— —</span><span class="v"><a href="/writing/">← all writing</a></span></div>
+        </aside>
+        <article class="paper">
+          <header class="paper-head">
+            <p class="paper-kicker">paper</p>
+            <h1>Categorical learners and governance for insurance contracts<span class="dot">.</span></h1>
+          </header>
+          <section class="abstract">
+            <h2>Abstract</h2>
+            <p>Abstract—As large language model (LLM) agents become
+increasingly modular, the orchestration of their components—
+such as discrete skills, model providers, and external data
+servers—presents a complex optimization problem. In this paper,
+we introduce a category theoretic framework for constructing and
+optimizing complex agent workflows. We define a strict monoidal
+category where objects are typed data streams and morphisms
+represent parameterized agent capabilities. By implementing this
+framework in Haskell using Generalized Algebraic Data Types
+(GADTs), we provide compile-time guarantees of well-formedness
+for agent topologies. Furthermore, we formalize the search for
+optimal agent configurations as a Bayesian Optimization problem
+over this categorical space, employing Pareto optimization to
+balance resource constraints against solution quality.</p>
+
+          </section>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site">
+  <div class="lf">© 2026 J. Michael Constans</div>
+  <div class="rt">
+    <a href="/terms/privacy-policy/">privacy</a>
+    <span class="sep">·</span>
+    <a href="/terms/t-o-s/">terms</a>
+    <span class="sep">·</span>
+    <a href="/security/policy.txt">security.txt</a>
+    <span class="sep">·</span>
+    <a href="/publickey/">pgp 52E0…9355</a>
+  </div>
+</footer><script>
+  (function () {
+    document.querySelectorAll('.post-body, .wp-body').forEach(function (body) {
+      var ps = body.querySelectorAll(':scope > p');
+      if (!ps.length) return;
+      var last = ps[ps.length - 1];
+      // Walk to the deepest last child so a trailing <em>.</em> still works.
+      var node = last;
+      while (node.lastChild && node.lastChild.nodeType !== 3) node = node.lastChild;
+      var tn = node.lastChild;
+      if (!tn || tn.nodeType !== 3) return;
+      var txt = tn.nodeValue.replace(/\s+$/, '');
+      var ch = txt.slice(-1);
+      if (ch !== '.' && ch !== '?') return;
+      var cls = ch === '?' ? 'qm' : 'dot';
+      tn.nodeValue = txt.slice(0, -1);
+      var span = document.createElement('span');
+      span.className = cls;
+      span.textContent = ch;
+      node.appendChild(span);
+    });
+  })();
+</script>
+
+  </div>
+</body>
+</html>

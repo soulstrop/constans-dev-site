@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>The Category Theory of 'Wider or Deeper?' — J. Michael Constans</title>
+  <meta name="description" content="Inoue, Misaki, et al.'s 'Wider or Deeper? Scaling LLM Inference-Time Compute with Adaptive Branching Tree Search' reads as a story about one comonad (the search tree), one monoid homomorphism (score backup), and one exchangeable sequence (the GEN node).">
+  <meta name="author" content="J. Michael Constans">
+  <meta property="og:title" content="The Category Theory of 'Wider or Deeper?' — J. Michael Constans">
+  <meta property="og:description" content="Inoue, Misaki, et al.'s 'Wider or Deeper? Scaling LLM Inference-Time Compute with Adaptive Branching Tree Search' reads as a story about one comonad (the search tree), one monoid homomorphism (score backup), and one exchangeable sequence (the GEN node).">
+  <meta property="og:url" content="https://constans.dev/writing/ct-of-wider-or-deeper/">
+  <meta property="og:type" content="article">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/site.4ebb5367.css">
+  <link rel="stylesheet" href="/whitepaper.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"
+    onload="renderMathInElement(document.querySelector('.post-body') || document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}, {left: '\\[', right: '\\]', display: true}, {left: '\\(', right: '\\)', display: false}], throwOnError: false});"></script>
+</head>
+
+<body>
+  <div class="page">
+    <header class="top">
+  <div class="id"><a href="/" class="naked">jmc<span class="dot">@</span>constans.dev</a></div>
+  <nav aria-label="Primary">
+      <a href="/projects/">work</a>
+      <a href="/writing/" aria-current="page">writing</a>
+      <a href="/client/">portal</a>
+  </nav>
+</header>
+
+
+    <main>
+      <div class="post-sidekick">
+        <aside class="meta">
+          <div class="row"><span class="l">kind</span><span class="v">note</span></div>
+          <div class="row"><span class="l">date</span><span class="v">2026 oct 30</span></div>
+          <div class="row"><span class="l">read</span><span class="v">20 min</span></div>
+          <div class="row"><span class="l">tags</span><span class="v">ai · llm · category-theory · inference-time-compute · agents · paper-club</span></div>
+          <div class="row"><span class="l">— —</span><span class="v"><a href="/writing/">← all writing</a></span></div>
+        </aside>
+        <article class="post">
+          <header class="post-head">
+            <h1>The Category Theory of 'Wider or Deeper<span class="qm">?</span>'</h1>
+          </header>
+          <div class="post-body">
+            <p>The AB-MCTS paper asks a simple question. You have a budget of LLM
+calls, a task with a scoring function (unit tests, a validation
+metric), and a model that can either produce a <strong>fresh answer</strong> or
+<strong>refine an existing one using feedback</strong>. At every step, should you
+go <em>wider</em> (sample another fresh answer) or <em>deeper</em> (refine one you
+already have)?</p>
+<p>Repeated sampling always goes wider. Sequential refinement always goes
+deeper. Standard MCTS uses a fixed width, five children per expansion
+in the paper's baseline. AB-MCTS decides at each node, using Bayesian
+posteriors over scores and Thompson sampling.</p>
+<p>From a categorical point of view, the paper rests on three structures:</p>
+<ol>
+<li>The search tree is a <strong>comonad</strong>. Score backup reads <em>down</em> into a
+subtree, and expansion reads <em>up</em> along the path to the root.</li>
+<li>Score backup is a <strong>monoid homomorphism</strong>. How much of the score
+history each method keeps (all of it, sufficient statistics, or
+just a visit count) is what tells the methods apart.</li>
+<li>The GEN node is the <strong>next element of an exchangeable sequence</strong>,
+and AB-MCTS-M's mixed model is its de Finetti representation.</li>
+</ol>
+<p>Like the earlier notes in this series, most of the categorical content
+is about what gets <em>forgotten</em>, and when that forgetting costs nothing.</p>
+<hr />
+<h3>1. Wide, Deep, Fixed, Adaptive: Four Polynomial Functors</h3>
+<p>The paper's Figure 1 shows four tree shapes: purely wide, purely deep,
+fixed width, and adaptive. Each is a tree type generated by a
+<strong>polynomial functor</strong>. The polynomial says how many children a node
+may have.</p>
+<p>A finite tree whose nodes carry labels in $A$ (here, an answer and its
+score), with branching described by a polynomial $F$, is an element of
+the initial algebra</p>
+<p>$$\mathsf{Tree}_F(A) = \mu X.; A \times F(X)$$</p>
+<p>The four strategies differ only in $F$:</p>
+<table><thead><tr><th>Strategy</th><th>Polynomial $F$</th><th>Shape</th></tr></thead><tbody>
+<tr><td>Sequential refinement</td><td>$1 + y$</td><td>a single path: each node has 0 or 1 children</td></tr>
+<tr><td>Standard MCTS (LATS config)</td><td>$1 + y^{5}$</td><td>each node is a leaf or has exactly 5 children</td></tr>
+<tr><td>Repeated sampling</td><td>$\sum_{n} y^{n}$ at the root only, depth 1</td><td>a single wide fan</td></tr>
+<tr><td><strong>AB-MCTS</strong></td><td>$\mathsf{List} = \sum_{n \in \mathbb{N}} y^{n}$</td><td>any number of children, at any depth</td></tr>
+</tbody></table>
+<p>In $\mathbf{Poly}$ terms, $1 + y$ and $1 + y^5$ are sub-polynomials
+of $\mathsf{List}$: they allow only some of $\mathsf{List}$'s arities.
+Repeated sampling and sequential refinement are the two extreme
+restrictions, and standard MCTS is a fixed restriction in between.
+AB-MCTS uses all of $\mathsf{List}$ and leaves the arity at each node
+to be chosen at runtime. In the language of polynomials, the
+<em>position</em> of each node (its number of children) is no longer a
+hyperparameter but a decision.</p>
+<p>The paper's Appendix makes the same point less formally: repeated
+sampling and sequential refinement are "special cases of a tree
+search", and standard MCTS "naturally incorporates the two, while it
+uses a fixed branching factor."</p>
+<hr />
+<h3>2. The Search Tree is a Comonad</h3>
+<p>Rose trees $\mathsf{Rose}(A) = \mu X., A \times \mathsf{List}(X)$
+carry a <strong>comonad</strong> structure, which is the finite part of the cofree
+comonad on $\mathsf{List}$:</p>
+<ul>
+<li><strong>extract</strong> $\varepsilon : \mathsf{Rose}(A) \to A$ returns the root's
+label;</li>
+<li><strong>duplicate</strong> $\delta : \mathsf{Rose}(A) \to
+\mathsf{Rose}(\mathsf{Rose}(A))$ relabels every node with <em>the
+subtree rooted there</em>.</li>
+</ul>
+<p>The counit $\varepsilon$ is the "forget the context, keep the value"
+map from §2.B of the note on <em>Scaling Discovery Requires Forgetting</em>.
+The comonad's other operations describe how AB-MCTS actually computes.</p>
+<h4>A. Score backup reads down: co-Kleisli extension</h4>
+<p>Every per-node statistic the paper uses is computed from <em>the subtree
+under that node</em>. AB-MCTS-M fits its mixed model at node $N$ using, for
+each child $N_j$, the scores in $T_{\text{sub}}(N_j)$, "the subtree
+under $N_j$, including $N_j$ itself." A function that reads a whole
+subtree and returns a value is a <strong>co-Kleisli arrow</strong></p>
+<p>$$k : \mathsf{Rose}(A) \to B$$</p>
+<p>and <strong>extend</strong> applies it at every node at once:</p>
+<p>$$k^{\dagger} = \mathsf{Rose}(k) \circ \delta : \mathsf{Rose}(A) \to \mathsf{Rose}(B)$$</p>
+<p>Score backup maintains $k^{\dagger}$ incrementally. When a node is
+added, only the statistics on its path to the root change, because
+those are the only subtrees that contain the new node.</p>
+<h4>B. Expansion reads up: the path to the root</h4>
+<p>Expansion depends on context in the other direction. The paper's
+refinement step</p>
+<p>$$t^{k+1}_{\rm out} = f_{\rm LLM}\big(h_{\rm refine}({t^{j}_{\rm in}, t^{j}_{\rm out}}_{j \le k})\big)$$</p>
+<p>builds a prompt from earlier answers and their feedback. In the tree,
+that history is the path from the root to $N$. So expansion is a
+co-Kleisli arrow for a <em>different</em> context: a node together with its
+ancestors, which is what a tree <strong>zipper</strong> captures.</p>
+<p>One tree supports both readings: <strong>backup looks at descendants, and
+expansion looks at ancestors.</strong> The paper's three-step loop (select,
+expand, back up) alternates between the two.</p>
+<hr />
+<h3>3. The LLM is a Kleisli Arrow, and Every Node Has Infinitely Many Children</h3>
+<p>The LLM is stochastic: $f_{\rm LLM}$ "may produce different outputs
+$t_{\rm out}$ for the same input $t_{\rm in}$." That makes it a
+<strong>Kleisli arrow</strong> for a probability monad $\mathcal{D}$:</p>
+<p>$$f_{\rm LLM} : \mathsf{Prompt} \to \mathcal{D}(\mathsf{Text}), \qquad R : \mathsf{Text} \to [0,1]$$</p>
+<p>so the scored generator $\mathcal{D}(R) \circ f_{\rm LLM}$ is a
+kernel from prompts to score distributions.</p>
+<p>Because each call is a fresh draw, a node's <em>potential</em> children are
+not a finite list. They are an infinite stream of independent draws
+from the same kernel, $\mathsf{Stream}(\mathsf{Text})$. The space of
+all possible search trees is the <strong>final coalgebra</strong> of</p>
+<p>$$X ;\mapsto; A \times \mathsf{Stream}(X)$$</p>
+<p>which has infinite width and infinite depth. The paper says the same
+thing in operational terms: "the branching factor is theoretically
+infinite."</p>
+<p>A run of AB-MCTS <strong>observes a finite subtree of this final
+coalgebra</strong>, closed under taking ancestors. Each LLM call reveals one
+more node. In this picture:</p>
+<ul>
+<li>the <strong>GEN node</strong> at $N$ means "read the next element of $N$'s
+stream" (go wider);</li>
+<li><strong>selecting an existing child</strong> means "go further into a part of
+the tree you have already revealed" (go deeper).</li>
+</ul>
+<p>Standard MCTS reads exactly five elements of each stream and then
+never returns to that node. AB-MCTS can always come back for more.</p>
+<hr />
+<h3>4. Backup is a Monoid Homomorphism, and the Methods Differ in What They Forget</h3>
+<p>What does a node actually <em>store</em>? The raw data is the <strong>multiset of
+scores</strong> observed in its subtree, an element of the free commutative
+monoid $\mathcal{M}(\mathbb{R})$ (finite multisets under union). Every
+method maps this multiset to a summary, and in every case that map is
+a <strong>monoid homomorphism</strong>: the summary of a union is computed from the
+summaries of the parts. That property is what makes incremental
+backup possible. Adding one new score updates the summary without
+recomputing anything.</p>
+<p>The methods differ in <em>which quotient</em> of $\mathcal{M}(\mathbb{R})$
+they keep:</p>
+<table><thead><tr><th>Method</th><th>Stored summary</th><th>Homomorphism $\mathcal{M}(\mathbb{R}) \to S$</th></tr></thead><tbody>
+<tr><td>Progressive widening</td><td>visit count $n$</td><td>$\mathcal{M}(\mathbb{R}) \to (\mathbb{N}, +)$</td></tr>
+<tr><td>Standard MCTS / UCT</td><td>$(\sum r, n)$</td><td>$\mathcal{M}(\mathbb{R}) \to (\mathbb{R} \times \mathbb{N}, +)$</td></tr>
+<tr><td>AB-MCTS-A (Beta)</td><td>$(\sum r_n, \sum (1 - r_n))$</td><td>$\mathcal{M}(\mathbb{R}) \to (\mathbb{R}^2, +)$</td></tr>
+<tr><td>AB-MCTS-A (Gaussian)</td><td>$(N, \sum r_n, \sum r_n^2)$</td><td>$\mathcal{M}(\mathbb{R}) \to (\mathbb{N} \times \mathbb{R}^2, +)$</td></tr>
+<tr><td>AB-MCTS-M</td><td>the multiset itself, per child group</td><td>the identity on $\mathcal{M}(\mathbb{R})$</td></tr>
+</tbody></table>
+<p>Three observations follow.</p>
+<p><strong>Conjugate priors forget losslessly.</strong> For an exponential family, the
+posterior after observing $r_1, \dots, r_N$ depends only on the
+additive sufficient statistic $\sum_n t(r_n)$. The quotient map loses
+information, but <strong>the posterior factors through it</strong>, so nothing the
+decision depends on is lost. The Beta update in the appendix</p>
+<p>$$\hat{\alpha} = \breve{\alpha} + \sum_n r_n, \qquad \hat{\beta} = \breve{\beta} + \sum_n (1 - r_n)$$</p>
+<p>is a monoid action of $(\mathbb{R}^2, +)$ on the parameter space. This
+is "forgetting that costs nothing", and it is why AB-MCTS-A is the
+"more lightweight" variant.</p>
+<p><strong>AB-MCTS-M keeps the free object.</strong> The paper notes that "unlike
+standard MCTS, AB-MCTS-M maintains individual scores rather than
+averages." A mixed model fitted by MCMC has no finite sufficient
+statistic that is shared across groups, so it keeps the multiset of
+each group: the free commutative monoid, with nothing quotiented away.
+It pays for this by refitting with MCMC at each node it selects
+through.</p>
+<p><strong>Progressive widening forgets the wrong thing.</strong> The appendix
+comparison with progressive widening is, categorically, an argument
+about which quotient you choose. Progressive widening decides whether
+to branch from $k n^{\alpha}$, a function of the visit count alone. It
+<strong>factors through $\mathcal{M}(\mathbb{R}) \to \mathbb{N}$</strong>, the map
+that throws away every reward. In the paper's words, "this decision
+does not use important information gathered during the search, namely,
+the observed rewards." AB-MCTS's branching decision factors through a
+quotient that keeps the rewards.</p>
+<p>A last structural bonus: all these monoids are <strong>commutative</strong>, so the
+order in which backups arrive doesn't matter. That is the algebraic
+reason Thompson sampling "has the advantage of allowing node expansion
+in parallel". Results can arrive in any order and be merged into the
+same summary.</p>
+<hr />
+<h3>5. Thompson Sampling: a Policy Defined on an Arm You Haven't Pulled</h3>
+<p>At node $N$ the available actions are</p>
+<p>$$A_N = {a_0} + {a_1, \dots, a_{n_{\rm child}}} ;\cong; 1 + \mathsf{Children}(N)$$</p>
+<p>which is the familiar <strong>pointed set</strong> $1 + X$. The extra point $a_0$
+is the GEN node, a formal placeholder for "a child that doesn't exist
+yet."</p>
+<p><strong>UCT can't handle this.</strong> A UCT index is a deterministic map that
+computes each arm's score from <em>that arm's own</em> statistics (its mean
+and visit count). The GEN arm has no statistics, so the map is
+undefined on the extra point. The paper: "GEN nodes do not have child
+nodes, making it impossible to compute their UCT scores."</p>
+<p><strong>Thompson sampling only needs a distribution per arm.</strong> In a Markov
+category it is the composite</p>
+<p>$$1 \xrightarrow{;\bigotimes_{j} P_N(r \mid a_j);} \mathbb{R}^{A_N} \xrightarrow{;\arg\max;} A_N$$</p>
+<p>a tensor product of independent posterior predictives followed by a
+deterministic argmax, giving a Kleisli arrow $1 \to \mathcal{D}(A_N)$.
+To extend this to $1 + X$, you only have to supply a predictive
+distribution for the extra point, and you don't need any observations
+of it. The two AB-MCTS variants are two ways of supplying it.</p>
+<hr />
+<h3>6. AB-MCTS-M: The GEN Node is the Next Element of an Exchangeable Sequence</h3>
+<p>AB-MCTS-M's model at node $N$ is a two-level hierarchy:</p>
+<p>$$\alpha_j = \mu_\alpha + \sigma_\alpha \epsilon_j, \qquad r_{\tilde{N}} = \alpha_j + \sigma_y \epsilon_{\tilde{N}}$$</p>
+<p>with priors on $(\mu_\alpha, \sigma_\alpha, \sigma_y)$. As a string
+diagram in a Markov category, the hyperparameters
+$\theta = (\mu_\alpha, \sigma_\alpha, \sigma_y)$ are <strong>copied</strong> to
+every group, each group draws its own intercept $\alpha_j$, and each
+group's scores are drawn given $\alpha_j$.</p>
+<p>Here is why the structure fits. The children of $N$ are independent
+draws from the same kernel $f_{\rm LLM}(t_{\rm in}(N))$ (§3). So the
+qualities $\alpha_1, \alpha_2, \dots$ of the subtrees they root form an
+<strong>exchangeable sequence</strong>: their joint law doesn't change if you
+reorder them. <strong>De Finetti's theorem</strong>, which has a purely categorical
+proof in Markov categories (Fritz, Gonda, Perrone), says an
+exchangeable sequence is a <em>mixture of i.i.d. sequences</em>: there is a
+latent parameter, here $\theta$, such that conditional on $\theta$ the
+$\alpha_j$ are i.i.d.</p>
+<p>In that reading, the GEN node's predictive is the <strong>posterior
+predictive for the next element $\alpha_{n+1}$</strong> of the exchangeable
+sequence, marginalized over the posterior on $\theta$:</p>
+<p>$$P_N(r \mid a_0) = \int P(r \mid \alpha_0), P(\alpha_0 \mid \theta), P(\theta \mid \text{data}); d\alpha_0 , d\theta$$</p>
+<p>This is the paper's sentence "the GEN node … is inferred not from the
+prior alone but rather from the posterior distribution over
+$\mu_\alpha$ and $\sigma_\alpha$, which is informed by the other
+observed data", written as a composite of kernels. The existing
+children never send scores <em>to</em> the GEN node, but they inform it
+through the shared parameter $\theta$, the one wire in the diagram
+that every group is connected to.</p>
+<p>The exploration bonus also falls out of the structure. GEN's
+predictive integrates over one more uncertain latent variable
+($\alpha_0$, which has no data) than any existing child does, so it is
+wider. In the paper's words, "since <code>eps_j_gen</code> has no associated
+observed data, <code>r_gen</code> typically exhibits higher variance." Thompson
+sampling picks the wider distribution more often when its mean is
+competitive, so going wider becomes the default whenever the existing
+children look unremarkable.</p>
+<p>(Exchangeability is what justifies the <em>hierarchical shape</em> of the
+model. The <em>Gaussian</em> form of the levels is a separate modelling
+choice that exchangeability doesn't decide.)</p>
+<hr />
+<h3>7. AB-MCTS-A: Factoring the Choice Through a Coproduct</h3>
+<p>AB-MCTS-A drops the shared parameter and changes the tree instead.
+Every node's choice</p>
+<p>$$1 + \mathsf{Children}(N)$$</p>
+<p>is split into two steps: first choose <strong>GEN</strong> or <strong>CONT</strong> (a binary
+choice, $1 + 1$), and if CONT, choose a child. All children are
+"aggregated under a single CONT node."</p>
+<p>This is the same move as the <strong>hierarchical MoE</strong> in the note on
+<em>Outrageously Large Neural Networks</em>: a distribution over $1 + X$ is
+factored into a distribution over which summand, followed by a
+conditional distribution inside the chosen summand. That's a
+disintegration, or Kleisli composition with the $\mathcal{D}$ monad.
+The point of factoring is that each step now has its own observations:</p>
+<ul>
+<li>the <strong>GEN</strong> node at $N$ receives the scores of $N$'s <em>direct
+children</em>, i.e. how good fresh samples from $N$ have been;</li>
+<li>the <strong>CONT</strong> node at $N$ receives the scores of <em>deeper
+descendants</em>, i.e. how good refinements below $N$ have been.</li>
+</ul>
+<p>The appendix walkthrough confirms this. At the root, the GEN
+posterior is informed by $N_1, N_2, N_3$ = $(0.8, 0.0, 0.2)$, while
+CONT uses the deeper scores $(0.8, 1.0, 0.3)$. Categorically, this
+splits the subtree's multiset along a coproduct:</p>
+<p>$$\mathcal{M}(\text{children} + \text{deeper}) ;\cong; \mathcal{M}(\text{children}) \times \mathcal{M}(\text{deeper})$$</p>
+<p>($\mathcal{M}$ sends coproducts to products.) AB-MCTS-M gives GEN an
+observation history by <em>sharing a latent parameter</em> across groups.
+AB-MCTS-A gives it one by <em>rewiring the tree</em> so that GEN owns a
+summand of the data. The paper's wording, "a clear path for score
+propagation", describes this rewiring. Because the backup never
+passes <em>through</em> another GEN node, each observation is credited to
+exactly one GEN node.</p>
+<hr />
+<h3>8. SelectBest is a Different Monoid, and So is the Metric</h3>
+<p>After the budget is spent, the algorithm returns the best node.
+<code>SelectBest</code> is a fold of the whole tree into the <strong>max semilattice</strong>
+$([0,1], \max)$. That is another monoid homomorphism out of
+$\mathcal{M}(\mathbb{R})$, but a very different one from the one that
+<em>guides</em> the search.</p>
+<p>The search guidance (§4) uses means and posteriors, which care about
+the <em>typical</em> quality of a branch. The final answer only cares about
+the <em>best</em> quality ever seen. Best-of-$n$ is the extreme case: there is
+no guidance at all, only the max fold. That explains the paper's
+ARC-AGI result, where repeated sampling ranks 1st at budget $2^7$
+(15.0% / 18.6% Pass@2). When the objective is a max, a search that
+goes very wide is already doing the right fold. AB-MCTS catches up and
+pulls ahead only at larger budgets (up to $2^9 = 512$), once there is
+enough data for the guidance to pay off.</p>
+<p>The paper's Figure 5 axis, $\log(\text{mean depth} / \text{mean
+width})$, is a functor from trees to $\mathbb{R}$ that forgets
+everything except <em>shape</em>. It is useful for exactly that reason. It
+shows the AB-MCTS variants landing between the pure-wide and pure-deep
+extremes, and wider than standard MCTS.</p>
+<hr />
+<h3>9. What the Categorical View Does Not See</h3>
+<ul>
+<li><strong>The evaluator is a proxy.</strong> The search optimizes $R$ (public
+tests, a validation split), while the paper's final metric uses
+$R_{\rm gt}$ (hidden tests). Nothing in the structure above relates
+the two. A homomorphism out of $\mathcal{M}(\mathbb{R})$ for $R$-scores
+says nothing about $R_{\rm gt}$, and the paper names "a reliable
+score evaluator" as its main limitation.</li>
+<li><strong>Why LLM samples are diverse enough.</strong> §3 treats a node's children
+as an i.i.d. stream, but whether that stream contains <em>good</em> answers
+is a property of the model and the task, not of the tree. Category
+theory doesn't explain why repeated sampling is a strong baseline;
+it only explains why AB-MCTS can reproduce it.</li>
+<li><strong>Cost beyond call counts.</strong> The budget is counted in API calls. On
+MLE-Bench, evaluating a node means training a model on a GPU, a cost
+the paper flags as future work. The tree structure has no notion of
+per-node cost.</li>
+<li><strong>Gaussian scores on $[0,1]$.</strong> AB-MCTS-M models pass rates in
+$[0,1]$ with Gaussians, and AB-MCTS-A (Beta) applies a Beta update
+to continuous scores rather than Bernoulli trials. The paper admits
+"usually this update rule is used in conjunction with the Bernoulli
+trial." These choices work in practice, but the categorical
+structure doesn't justify them.</li>
+</ul>
+<p>The categorical reading explains <strong>why the algorithm is well defined</strong>
+(a policy on $1 + X$, a GEN predictive with no direct data), <strong>why it
+is cheap to update</strong> (monoid homomorphisms, order-independent
+backups), and <strong>why the two variants differ</strong> (sharing a latent
+parameter vs. factoring a coproduct). It does not explain why the
+results come out as they do. Those numbers are empirical: average rank
+2.3 for AB-MCTS-M against 3.5 for repeated sampling and 4.2 for
+standard MCTS in Table 1, and 1.3 on MLE-Bench.</p>
+<hr />
+<h3>Summary</h3>
+<table><thead><tr><th>Paper construct</th><th>Categorical reading</th></tr></thead><tbody>
+<tr><td>Repeated sampling / sequential refinement / standard MCTS / AB-MCTS</td><td>Trees for sub-polynomials of $\mathsf{List}$: depth-1 fans, $1+y$, $1+y^5$, all of $\mathsf{List}$</td></tr>
+<tr><td>Search tree</td><td>The rose-tree comonad: extract the root, duplicate into subtrees</td></tr>
+<tr><td>Score backup over $T_{\text{sub}}(N_j)$</td><td>Co-Kleisli extension $\mathsf{Rose}(k) \circ \delta$</td></tr>
+<tr><td>Refinement from history</td><td>Context in the other direction: a zipper, the path to the root</td></tr>
+<tr><td>$f_{\rm LLM}$ at nonzero temperature</td><td>Kleisli arrow $\mathsf{Prompt} \to \mathcal{D}(\mathsf{Text})$</td></tr>
+<tr><td>"Theoretically infinite" branching</td><td>Final coalgebra of $X \mapsto A \times \mathsf{Stream}(X)$; a search reveals a finite subtree</td></tr>
+<tr><td>GEN node</td><td>The extra point of $1 + \mathsf{Children}(N)$; "read the next element of the stream"</td></tr>
+<tr><td>Stored node statistics</td><td>Monoid homomorphisms out of $\mathcal{M}(\mathbb{R})$</td></tr>
+<tr><td>Conjugate updates (AB-MCTS-A)</td><td>Lossless forgetting: the posterior factors through sufficient statistics</td></tr>
+<tr><td>Individual score lists (AB-MCTS-M)</td><td>Keeping the free commutative monoid</td></tr>
+<tr><td>Progressive widening's weakness</td><td>Branching that factors through the reward-forgetting count map</td></tr>
+<tr><td>Parallel expansion</td><td>Commutativity of the backup monoid</td></tr>
+<tr><td>Thompson sampling</td><td>$\bigotimes_j$ predictives, then argmax: a Kleisli arrow $1 \to \mathcal{D}(A_N)$</td></tr>
+<tr><td>UCT inapplicable to GEN</td><td>An index defined only on arms with data, not on the extra point</td></tr>
+<tr><td>Mixed model's GEN predictive</td><td>De Finetti: the next element of an exchangeable sequence</td></tr>
+<tr><td>CONT node</td><td>Factoring a choice over $1 + X$ through a coproduct (a disintegration)</td></tr>
+<tr><td>SelectBest / best-of-$n$</td><td>A fold into the max semilattice</td></tr>
+</tbody></table>
+<h3>Reference</h3>
+<ul>
+<li><strong>Wider or Deeper? Scaling LLM Inference-Time Compute with Adaptive Branching Tree Search</strong><br />
+Yuichi Inoue, Kou Misaki, Yuki Imajuku, So Kuroki, Taishi Nakamura, and Takuya Akiba.<br />
+<em>arXiv preprint arXiv:2503.04412</em> (2025).<br />
+[<a href="https://arxiv.org/pdf/2503.04412">PDF</a>] • [<a href="https://arxiv.org/abs/2503.04412">arXiv</a>] • [<a href="https://github.com/SakanaAI/treequest">Code</a>]</li>
+</ul>
+<details>
+<summary>BibTeX</summary>
+<pre style="background-color:#2b303b;">
+<code><span style="color:#b48ead;">@misc</span><span style="color:#c0c5ce;">{inoue2025widerordeeper,
+</span><span style="color:#c0c5ce;">  </span><span style="color:#a3be8c;">title         </span><span style="color:#c0c5ce;">= {</span><span style="color:#a3be8c;">Wider or Deeper? Scaling LLM Inference-Time Compute with Adaptive Branching Tree Search</span><span style="color:#c0c5ce;">},
+</span><span style="color:#c0c5ce;">  </span><span style="color:#a3be8c;">author        </span><span style="color:#c0c5ce;">= {</span><span style="color:#a3be8c;">Yuichi Inoue and Kou Misaki and Yuki Imajuku and So Kuroki and Taishi Nakamura and Takuya Akiba</span><span style="color:#c0c5ce;">},
+</span><span style="color:#c0c5ce;">  </span><span style="color:#a3be8c;">year          </span><span style="color:#c0c5ce;">= {</span><span style="color:#a3be8c;">2025</span><span style="color:#c0c5ce;">},
+</span><span style="color:#c0c5ce;">  </span><span style="color:#a3be8c;">eprint        </span><span style="color:#c0c5ce;">= {</span><span style="color:#a3be8c;">2503.04412</span><span style="color:#c0c5ce;">},
+</span><span style="color:#c0c5ce;">  </span><span style="color:#a3be8c;">archivePrefix </span><span style="color:#c0c5ce;">= {</span><span style="color:#a3be8c;">arXiv</span><span style="color:#c0c5ce;">},
+</span><span style="color:#c0c5ce;">  </span><span style="color:#a3be8c;">primaryClass  </span><span style="color:#c0c5ce;">= {</span><span style="color:#a3be8c;">cs.AI</span><span style="color:#c0c5ce;">},
+</span><span style="color:#c0c5ce;">  </span><span style="color:#a3be8c;">url           </span><span style="color:#c0c5ce;">= {</span><span style="color:#a3be8c;">https://arxiv.org/abs/2503.04412</span><span style="color:#c0c5ce;">}
+</span><span style="color:#c0c5ce;">}
+</span></code></pre>
+</details>
+
+          </div>
+        </article>
+      </div>
+    </main>
+    <footer class="site">
+  <div class="lf">© 2026 J. Michael Constans</div>
+  <div class="rt">
+    <a href="/terms/privacy-policy/">privacy</a>
+    <span class="sep">·</span>
+    <a href="/terms/t-o-s/">terms</a>
+    <span class="sep">·</span>
+    <a href="/security/policy.txt">security.txt</a>
+    <span class="sep">·</span>
+    <a href="/publickey/">pgp 52E0…9355</a>
+  </div>
+</footer><script>
+  (function () {
+    document.querySelectorAll('.post-body, .wp-body').forEach(function (body) {
+      var ps = body.querySelectorAll(':scope > p');
+      if (!ps.length) return;
+      var last = ps[ps.length - 1];
+      // Walk to the deepest last child so a trailing <em>.</em> still works.
+      var node = last;
+      while (node.lastChild && node.lastChild.nodeType !== 3) node = node.lastChild;
+      var tn = node.lastChild;
+      if (!tn || tn.nodeType !== 3) return;
+      var txt = tn.nodeValue.replace(/\s+$/, '');
+      var ch = txt.slice(-1);
+      if (ch !== '.' && ch !== '?') return;
+      var cls = ch === '?' ? 'qm' : 'dot';
+      tn.nodeValue = txt.slice(0, -1);
+      var span = document.createElement('span');
+      span.className = cls;
+      span.textContent = ch;
+      node.appendChild(span);
+    });
+  })();
+</script>
+
+  </div>
+</body>
+</html>

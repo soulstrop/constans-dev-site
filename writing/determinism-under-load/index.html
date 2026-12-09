@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Determinism under load — J. Michael Constans</title>
+  <meta name="description" content="A working definition of audit-grade inference, and what it costs.">
+  <meta name="author" content="J. Michael Constans">
+  <meta property="og:title" content="Determinism under load — J. Michael Constans">
+  <meta property="og:description" content="A working definition of audit-grade inference, and what it costs.">
+  <meta property="og:url" content="https://constans.dev/writing/determinism-under-load/">
+  <meta property="og:type" content="article">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/site.4ebb5367.css">
+  <link rel="stylesheet" href="/whitepaper.css">
+</head>
+
+<body>
+  <div class="page">
+    <header class="top">
+  <div class="id"><a href="/" class="naked">jmc<span class="dot">@</span>constans.dev</a></div>
+  <nav aria-label="Primary">
+      <a href="/projects/">work</a>
+      <a href="/writing/" aria-current="page">writing</a>
+      <a href="/client/">portal</a>
+  </nav>
+</header>
+
+
+    <main><article class="wp">
+
+        <header class="wp-head">
+          <p class="wp-kicker">
+            <span class="v">white paper</span> · v1.0 · 2026 may 26
+          </p>
+          <h1>Determinism under load<span class="dot">.</span></h1>
+          <p class="wp-subtitle">A working definition of audit-grade inference, and what it costs.</p>
+          <p class="wp-meta">
+            <span><span class="l">author</span>J. Michael Constans</span>
+            <span><span class="l">length</span>8 min · ~1,400 words</span>
+            <span><span class="l">tags</span>determinism · audit · inference</span>
+            <a class="act act-sm" href="/papers/determinism-under-load-v1.pdf">PDF <span class="arr">↓</span></a>
+          </p>
+        </header>
+        <blockquote class="epigraph">
+          <p>An audit is only as deep as its replays.</p>
+          <span class="attr">engineering folklore, attribution unclear</span>
+        </blockquote>
+
+        <div class="wp-body">
+          <p class="lede">Determinism, as a property of a system, is easy to define and hard to keep. A system is deterministic when the same input set, under the same configuration, produces the same output. The challenge is the second half — <em>the same configuration</em> — because configuration is the part that drifts.</p>
+<p>Drift can be enumerated. Library upgrades, kernel patches, hardware substitutions, schema additions, prompt edits, the occasional cosmic ray<span class="sn-ref"></span><span class="sidenote">We exclude here genuinely non-deterministic operations — hardware RNG taps, wall-clock reads, network jitter. Those are out-of-scope by construction: an audit-grade system either avoids them or vendors them through a seeded interface.</span>. Each is a transition that, on a long enough timeline, will change an output you swore last week was settled. The question is not whether your system drifts — it does — but whether you can prove what it did, when.</p>
+<h2>What we mean by audit-grade</h2>
+<p>Audit-grade is not the same as bit-stable<span class="sn-ref"></span><span class="sidenote">This distinction matters because bit-stability is impossible past certain hardware boundaries. FP determinism on a single-vendor GPU is one thing; across mixed accelerators it is fiction. Audit-grade is achievable; bit-stability is a strict subset.</span>. A bit-stable system produces identical output for identical input across deploys. An audit-grade system produces output whose provenance can be reconstructed from a signed trace, <em>whether or not</em> the bits match.</p>
+<p>The difference matters because real workloads make bit-stability prohibitively expensive — and frequently impossible — past a certain hardware boundary. Audit-grade asks a weaker question and answers it well: <em>can you, at any later time, produce the trace that explains this output?</em></p>
+<h2>The signed-trace primitive</h2>
+<p>The atom is a signed execution trace. Every inference produces one:</p>
+<pre style="background-color:#2b303b;">
+<code><span style="color:#c0c5ce;">{
+</span><span style="color:#c0c5ce;">  &quot;</span><span style="color:#a3be8c;">trace_id</span><span style="color:#c0c5ce;">&quot;: &quot;</span><span style="color:#a3be8c;">01HX8K3RYV5N7K2QZ9F8X4M6B0</span><span style="color:#c0c5ce;">&quot;,
+</span><span style="color:#c0c5ce;">  &quot;</span><span style="color:#a3be8c;">input_hash</span><span style="color:#c0c5ce;">&quot;:  &quot;</span><span style="color:#a3be8c;">sha256:7a3f…</span><span style="color:#c0c5ce;">&quot;,
+</span><span style="color:#c0c5ce;">  &quot;</span><span style="color:#a3be8c;">config_hash</span><span style="color:#c0c5ce;">&quot;: &quot;</span><span style="color:#a3be8c;">sha256:c2e1…</span><span style="color:#c0c5ce;">&quot;,
+</span><span style="color:#c0c5ce;">  &quot;</span><span style="color:#a3be8c;">model</span><span style="color:#c0c5ce;">&quot;:       &quot;</span><span style="color:#a3be8c;">claude-sonnet-4.5@2025-09-15</span><span style="color:#c0c5ce;">&quot;,
+</span><span style="color:#c0c5ce;">  &quot;</span><span style="color:#a3be8c;">tool_calls</span><span style="color:#c0c5ce;">&quot;:  [ </span><span style="background-color:#bf616a;color:#2b303b;">…</span><span style="color:#c0c5ce;"> ],
+</span><span style="color:#c0c5ce;">  &quot;</span><span style="color:#a3be8c;">output</span><span style="color:#c0c5ce;">&quot;:      &quot;</span><span style="color:#a3be8c;">…</span><span style="color:#c0c5ce;">&quot;,
+</span><span style="color:#c0c5ce;">  &quot;</span><span style="color:#a3be8c;">signed_by</span><span style="color:#c0c5ce;">&quot;:   &quot;</span><span style="color:#a3be8c;">tee:nv-h100-prod-04</span><span style="color:#c0c5ce;">&quot;,
+</span><span style="color:#c0c5ce;">  &quot;</span><span style="color:#a3be8c;">signature</span><span style="color:#c0c5ce;">&quot;:   &quot;</span><span style="color:#a3be8c;">ed25519:…</span><span style="color:#c0c5ce;">&quot;
+</span><span style="color:#c0c5ce;">}
+</span></code></pre>
+<p>The signature binds output to input + config at the time of execution<span class="sn-ref"></span><span class="sidenote">Whether a field is "meaningful" is a policy decision, not a technical one. The infrastructure produces all fields; the spec says which fields must match on replay and which are permitted to drift.</span>. Replay produces a <em>new</em> trace; the audit question is whether the new trace agrees with the original on the fields the spec marks as meaningful.</p>
+<p><span class="marginnote">Trace IDs use ULIDs. Sortable by time, collision-resistant under load.</span></p>
+<p>This is a quietly powerful inversion. We stop asking the system to be deterministic and instead ask it to be <em>legible</em>. Legibility is something you can engineer; determinism past a certain scale is something you can only approximate.</p>
+<h2>Replay under drift</h2>
+<p>Replay is the operation that converts a stored trace into a fresh trace and compares them. The comparison is field-wise against a policy.</p>
+<figure>
+  <div class="frame">trace pipeline · figure placeholder · 16:9</div>
+  <figcaption>The replay pipeline. Stored trace on the left, fresh execution on the right; the comparator produces a signed verdict against the field policy. Drift in non-meaningful fields is recorded but does not invalidate the audit.</figcaption>
+</figure>
+<p>In practice, the comparator is the entire product. A weak comparator that marks everything meaningful gives you the bit-stability problem in a hat. A permissive comparator that marks nothing meaningful gives you the comfort of a green checkmark with none of the substance.<span class="sn-ref"></span><span class="sidenote">We have settled, empirically, on three tiers: <em>identity</em> (output must match exactly), <em>equivalence</em> (output must satisfy a structural predicate — same JSON schema, same tool sequence, etc.), and <em>witnessed</em> (output must be derivable from the same intermediate states under the spec's permitted transformations).</span> Building the right comparator is the design work.</p>
+<h2>What this costs</h2>
+<p>Audit-grade inference is not free. The honest numbers, from our own deployment:</p>
+<table><thead><tr><th>measure</th><th>overhead</th><th>notes</th></tr></thead><tbody>
+<tr><td>inference latency</td><td>+6–9%</td><td>trace assembly + signing</td></tr>
+<tr><td>storage</td><td>~4 KB / trace</td><td>compressed, before tool I/O</td></tr>
+<tr><td>build time</td><td>+30s</td><td>config-hash computation</td></tr>
+<tr><td>eng time</td><td>the largest cost</td><td>comparator + policy design</td></tr>
+</tbody></table>
+<p>The first three are bounded.<span class="sn-ref"></span><span class="sidenote">Storage scales linearly with throughput, of course. At 10 RPS sustained, you accumulate roughly 100 GB of traces per month. Cold-storage them; the access pattern is "investigate one trace from six months ago," not "scan everything weekly."</span> The fourth is unbounded and is the real reason most systems don't have audit-grade traces — not the latency, not the storage, but the work of writing down which fields matter and defending that policy under pressure.</p>
+<h2>A working definition</h2>
+<p>Pulling the thread back:</p>
+<blockquote>
+<p>A system is <strong>audit-grade</strong> if every execution produces a signed trace, and if a replay-policy comparator can derive, from any stored trace plus the current build, a verdict that distinguishes meaningful drift from incidental drift.</p>
+</blockquote>
+<p>Three load-bearing words. <strong>Signed</strong> — the trace is binding under the signing authority. <strong>Replay-policy</strong> — the spec is written down and versioned. <strong>Comparator</strong> — the verdict is mechanical, not editorial.</p>
+<p>The system that ships under this definition is slower, more expensive, and considerably more deployable into regulated environments than its bit-stable cousin<span class="sn-ref"></span><span class="sidenote">It is also, in our experience, the system that produces the better engineering culture around it. The discipline of writing down what counts as meaningful drift is the discipline of writing down what your system actually claims to do.</span>. We think this is the right tradeoff. We think it generalizes.</p>
+<p>The remainder of this work expands each of the three pieces — the signing authority, the policy schema, the comparator algebra — and reports failure modes from the deployments that have been wearing the design for a year.</p>
+<div class="wp-watermark-overlay" style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27200%27 height=%27200%27%3E%3Ctext x=%2750%25%27 y=%2750%25%27 font-size=%2730%27 font-weight=%27bold%27 fill=%27grey%27 font-family=%27sans-serif%27 text-anchor=%27middle%27 dominant-baseline=%27middle%27 transform=%27rotate(-45 100 100)%27%3ESLOP%3C/text%3E%3C/svg%3E');"></div></div>
+
+        <footer class="wp-foot">
+          <a href="/writing/">← all writing</a>
+          <span>2026 · constans.dev</span>
+        </footer>
+
+      </article>
+    </main>
+
+    <footer class="site">
+  <div class="lf">© 2026 J. Michael Constans</div>
+  <div class="rt">
+    <a href="/terms/privacy-policy/">privacy</a>
+    <span class="sep">·</span>
+    <a href="/terms/t-o-s/">terms</a>
+    <span class="sep">·</span>
+    <a href="/security/policy.txt">security.txt</a>
+    <span class="sep">·</span>
+    <a href="/publickey/">pgp 52E0…9355</a>
+  </div>
+</footer><script>
+  (function () {
+    document.querySelectorAll('.post-body, .wp-body').forEach(function (body) {
+      var ps = body.querySelectorAll(':scope > p');
+      if (!ps.length) return;
+      var last = ps[ps.length - 1];
+      // Walk to the deepest last child so a trailing <em>.</em> still works.
+      var node = last;
+      while (node.lastChild && node.lastChild.nodeType !== 3) node = node.lastChild;
+      var tn = node.lastChild;
+      if (!tn || tn.nodeType !== 3) return;
+      var txt = tn.nodeValue.replace(/\s+$/, '');
+      var ch = txt.slice(-1);
+      if (ch !== '.' && ch !== '?') return;
+      var cls = ch === '?' ? 'qm' : 'dot';
+      tn.nodeValue = txt.slice(0, -1);
+      var span = document.createElement('span');
+      span.className = cls;
+      span.textContent = ch;
+      node.appendChild(span);
+    });
+  })();
+</script>
+
+  </div>
+</body>
+</html>
