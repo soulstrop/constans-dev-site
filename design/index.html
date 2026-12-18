@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Design system — constans.dev</title>
+  <meta name="description" content="The visual language of constans.dev — tokens, type, components, and flourishes.">
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Design system — constans.dev">
+  <meta property="og:description" content="The visual language of constans.dev — tokens, type, components, and flourishes.">
+  <meta property="og:url" content="https://constans.dev/design/">
+  <meta property="og:type" content="website">
+
+  <!-- Self-hosted JetBrains Mono is declared @font-face in site.css.
+       Pull production styles directly so this page can't drift. -->
+  <link rel="stylesheet" href="/site.379a1f21.css">
+
+  <style>
+    /* ============================================================
+       Local-only chrome for the design-system page.
+       Anything reusable already lives in site.css — these styles
+       only handle the documentation layout itself.
+       ============================================================ */
+
+    .ds-toc {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: var(--bg);
+      border-bottom: 1px solid var(--rule);
+      margin: 0 calc(-1 * clamp(1.25rem, 4vw, 3rem));
+      padding: 0.75rem clamp(1.25rem, 4vw, 3rem);
+      display: flex;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      color: var(--fg-3);
+    }
+    .ds-toc a {
+      color: var(--fg-2);
+      border-bottom: 0;
+    }
+    .ds-toc a:hover { color: var(--accent); }
+    .ds-toc .ds-toc-l {
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--fg-3);
+      margin-right: 0.5rem;
+    }
+
+    /* Section header — borrows from the .demo-section pattern
+       used in Design Flourishes, formalized here. */
+    section.ds {
+      margin: 4rem 0;
+      padding-top: 2rem;
+      border-top: 1px solid var(--rule);
+      scroll-margin-top: 4rem;
+    }
+    section.ds > .ds-h {
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+      margin: 0 0 0.5rem;
+    }
+    section.ds > .ds-h .ds-num {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+    }
+    section.ds > .ds-h h2 {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 1.6rem;
+      letter-spacing: -0.02em;
+      color: var(--fg);
+    }
+    section.ds > .ds-lede {
+      font-size: 0.95rem;
+      color: var(--fg-2);
+      max-width: 64ch;
+      line-height: 1.65;
+      margin: 0 0 2rem;
+    }
+    section.ds .ds-sub {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--fg-3);
+      margin: 2rem 0 0.75rem;
+      font-weight: 500;
+    }
+
+    /* Specimen frame — used to display a sample on a clean bg. */
+    .spec {
+      border: 1px solid var(--rule);
+      background: var(--bg);
+      padding: 2rem 1.75rem;
+      margin: 0.5rem 0 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .spec.compact { padding: 1.25rem 1.5rem; }
+    .spec.dual {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      padding: 0;
+      background: var(--rule);
+    }
+    .spec.dual > .spec-half {
+      background: var(--bg);
+      padding: 1.75rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .spec.dark-half {
+      /* the right half forces a synthetic dark scheme */
+      background: var(--rule);
+    }
+
+    /* Tiny caption above a specimen */
+    .spec-label {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--fg-3);
+    }
+
+    /* ----- Color tokens grid ----- */
+    .token-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 1px;
+      background: var(--rule);
+      border: 1px solid var(--rule);
+    }
+    .swatch {
+      background: var(--bg);
+      padding: 0.9rem 0.9rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .swatch .chip {
+      width: 100%;
+      height: 56px;
+      border: 1px solid var(--rule);
+      border-radius: 2px;
+      margin-bottom: 0.4rem;
+    }
+    .swatch .name {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: -0.01em;
+      color: var(--fg);
+    }
+    .swatch .hex {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--fg-3);
+    }
+    .swatch .use {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--fg-3);
+      letter-spacing: 0.04em;
+    }
+
+    /* The right column simulates dark mode regardless of the user's OS
+       setting, so a light-mode visitor can still see the dark tokens. */
+    .scheme-dark {
+      --bg: #16161a;
+      --bg-2: #1f1f24;
+      --fg: #f4f3ef;
+      --fg-2: #c4c2ba;
+      --fg-3: #8a8882;
+      --rule: #2e2e34;
+      --rule-strong: #6b6b73;
+      --accent: #e08a6a;
+      --accent-text: #e08a6a;
+      background: var(--bg);
+      color: var(--fg);
+    }
+    .scheme-light {
+      --bg: #fafaf7;
+      --bg-2: #f1f0eb;
+      --fg: #1a1a18;
+      --fg-2: #4a4a47;
+      --fg-3: #6c6c68;
+      --rule: #d5d3cc;
+      --rule-strong: #8b8880;
+      --accent: #d97757;
+      --accent-text: #ae5031;
+      background: var(--bg);
+      color: var(--fg);
+    }
+
+
+    /* ---------- Portal specimens (/ 06): values from the shipped portal stylesheet ---------- */
+    .ps { font-size: 0.8rem; }
+    .ps .kicker { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-3); margin: 0 0 0.35rem; }
+    .ps .status-label { display: inline-block; font-size: 0.72rem; line-height: 1.5; font-weight: 500; padding: 0 7px; border: 1px solid var(--rule); border-radius: 3px; color: var(--fg-2); background: var(--bg); white-space: nowrap; }
+    .ps .status-label.warn { color: var(--accent-text); border-color: var(--accent-text); font-weight: 700; }
+    .ps .status-label.full { color: var(--bg); background: var(--accent-text); border-color: var(--accent-text); font-weight: 700; }
+    .ps .status-label.none { border-style: dashed; color: var(--fg-3); }
+    .ps .attention-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1.25rem; padding: 0.7rem 1rem; border: 1px solid var(--rule); border-radius: 3px; background: var(--bg); }
+    .ps .attention-summary.attn { border-color: var(--accent-text); }
+    .ps .attention-summary p { margin: 0; }
+    .ps .as-head { font-weight: 700; }
+    .ps .attn .as-head { color: var(--accent-text); }
+    .ps .as-when { color: var(--fg-3); font-size: 0.78rem; }
+    .ps .as-links { display: flex; gap: 1.25rem; margin: 0; padding: 0; list-style: none; }
+    .ps .card { border: 1px solid var(--rule); background: var(--bg-2); padding: 1.1rem 1.25rem; border-radius: 3px; }
+    .ps .card.warn { border-color: var(--accent-text); }
+    .ps .card h3 { margin: 0; font-size: 0.86rem; font-weight: 600; }
+    .ps .metric-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.35rem 0.75rem; }
+    .ps .metric-value { margin: 0.55rem 0 0; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+    .ps .unit { font-size: 0.82rem; font-weight: 400; letter-spacing: 0; color: var(--fg-2); }
+    .ps .metric-detail { margin: 0.4rem 0 0; color: var(--fg-2); }
+    .ps .next { margin: 0.6rem 0 0; }
+    .ps .next-label { color: var(--fg-2); }
+    .ps code { background: var(--bg); border: 1px solid var(--rule); border-radius: 3px; padding: 0 5px; }
+    .ps .card-meta { font-size: 0.72rem; color: var(--fg-3); margin-top: 0.75rem; }
+    .ps .meter { display: block; width: 100%; height: 46px; margin: 0.7rem 0 0.1rem; overflow: visible; }
+    .ps .meter text { font-family: var(--font-mono); font-size: 11px; fill: var(--fg-2); }
+    .ps .meter-track { fill: var(--bg); stroke: var(--rule-strong); stroke-width: 1; }
+    .ps .meter-fill { fill: var(--accent-text); }
+    .ps .meter-tick { stroke: var(--fg); stroke-width: 1; stroke-dasharray: 3 2; }
+    .ps table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--bg); border: 1px solid var(--rule); border-radius: 3px; }
+    .ps caption { text-align: left; color: var(--fg-2); padding: 0 0 0.5rem; }
+    .ps th, .ps td { text-align: left; vertical-align: top; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--rule); }
+    .ps thead th { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg-2); background: var(--bg-2); }
+    .ps tbody tr:last-child > * { border-bottom: 0; }
+    .ps .sub { display: block; font-size: 0.72rem; color: var(--fg-3); }
+    .ps .filter-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem 1rem; padding: 0.8rem 1rem; background: var(--bg-2); border: 1px solid var(--rule); border-radius: 3px; }
+    .ps .filter-bar label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.74rem; color: var(--fg-2); }
+    .ps .filter-bar input { font-family: var(--font-mono); font-size: 0.82rem; color: var(--fg); background: var(--bg); border: 1px solid var(--rule-strong); border-radius: 3px; padding: 0 0.6rem; height: 2.25rem; min-width: 13rem; }
+    .ps .read-only-banner { border: 1px solid var(--fg); border-radius: 3px; background: var(--bg-2); padding: 1rem 1.15rem; display: flex; flex-direction: column; gap: 0.65rem; }
+    .ps .read-only-banner h4 { margin: 0; font-size: 0.76rem; letter-spacing: 0.12em; text-transform: uppercase; }
+    .ps .read-only-banner p { margin: 0; font-size: 0.84rem; }
+    .ps .rb-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
+    .ps .rb-controls .cur { border-color: var(--fg); font-weight: 700; }
+    .ps .empty { border: 1px dashed var(--rule); padding: 1rem 1.25rem; border-radius: 3px; color: var(--fg-2); margin: 0; }
+    .ps .off { display: inline-block; font-size: 0.72rem; color: var(--fg-2); border: 1px dashed var(--rule-strong); border-radius: 3px; padding: 0.3rem 0.6rem; }
+    .ps .es-label { font-size: 1.05rem; font-weight: 600; margin: 0; }
+    .ps .navdemo { display: flex; gap: 1.5rem; font-size: 0.78rem; }
+    .ps .navdemo a { border-bottom: 0; color: var(--fg-2); }
+    .ps .navdemo a.cur { color: var(--accent-text); }
+    .ps .navdemo a.cur::before { content: "→ "; }
+    .ps .err h4 { margin: 0 0 0.4rem; font-size: 1.75rem; line-height: 1.1; letter-spacing: -0.03em; }
+    .ps .err p { margin: 0 0 0.6rem; }
+    .ps .stack { display: grid; gap: 1rem; }
+
+    /* ----- Type scale rows ----- */
+    .type-row {
+      display: grid;
+      grid-template-columns: 8rem 1fr;
+      gap: 1.5rem;
+      padding: 1.25rem 0;
+      border-top: 1px solid var(--rule);
+      align-items: baseline;
+    }
+    .type-row:last-child { border-bottom: 1px solid var(--rule); }
+    .type-row .type-meta {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--fg-3);
+      letter-spacing: 0.04em;
+      line-height: 1.5;
+    }
+    .type-row .type-meta strong { color: var(--fg-2); font-weight: 600; display: block; font-size: 0.78rem; }
+    .type-sample { font-family: var(--font-mono); color: var(--fg); }
+
+    /* ----- Spacing / scale visualization ----- */
+    .scale-row {
+      display: grid;
+      grid-template-columns: 5rem 1fr 7rem;
+      gap: 1rem;
+      padding: 0.5rem 0;
+      border-top: 1px solid var(--rule);
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+    }
+    .scale-row:last-child { border-bottom: 1px solid var(--rule); }
+    .scale-row .scale-name { color: var(--fg); }
+    .scale-row .scale-bar {
+      background: var(--bg-2);
+      border: 1px solid var(--rule);
+      height: 14px;
+    }
+    .scale-row .scale-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      opacity: 0.7;
+    }
+    .scale-row .scale-px { color: var(--fg-3); text-align: right; }
+
+    /* ----- Code snippets (mirror Design Flourishes) ----- */
+    pre.snippet {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.55;
+      background: var(--bg-2);
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      padding: 0.9rem 1.1rem;
+      overflow-x: auto;
+      color: var(--fg);
+      margin: 0.5rem 0 1.25rem;
+    }
+    pre.snippet .c { color: var(--fg-3); }
+    pre.snippet .k { color: var(--accent); }
+    pre.snippet .s { color: var(--fg-2); }
+
+    /* ----- Component shelf — places components in a calm frame ----- */
+    .shelf {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    /* ----- Anatomy bullets (for explaining a component) ----- */
+    .anatomy {
+      list-style: none;
+      padding: 0;
+      margin: 0.5rem 0 0;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--fg-2);
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+    .anatomy li::before {
+      content: "·  ";
+      color: var(--accent);
+    }
+    .anatomy code {
+      background: var(--bg-2);
+      border: 1px solid var(--rule);
+      padding: 0 4px;
+      border-radius: 2px;
+      font-size: 0.85em;
+    }
+
+    /* Big close-up of the dot/qmark, like the flourishes page */
+    .closeup {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--rule);
+      border: 1px solid var(--rule);
+      margin: 0.5rem 0 1.25rem;
+    }
+    .closeup > div {
+      background: var(--bg);
+      padding: 2.25rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      min-height: 180px;
+    }
+    .closeup .spec-label {
+      position: absolute;
+      top: 0.75rem;
+      left: 0.9rem;
+    }
+    .closeup .glyph {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: clamp(6rem, 12vw, 9rem);
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    /* Sticky mini header offset for in-page jumps */
+    section.ds[id] { scroll-margin-top: 5rem; }
+
+    /* The qm flourish from site (re-imported tokens) */
+    .qm {
+      position: relative;
+      display: inline-block;
+      line-height: 1;
+      vertical-align: baseline;
+    }
+    .qm::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 0.13em;
+      width: 0.18em;
+      height: 0.14em;
+      background: var(--accent);
+      border-radius: 50%;
+      transform: translateX(calc(-50% + -0.035em));
+      pointer-events: none;
+    }
+
+    /* Watermark overlay — contained demo of the .wp-watermark-overlay
+       feature. The real overlay is position: fixed covering the viewport;
+       here it's position: absolute so the tiling stays inside the specimen. */
+    .wm-demo {
+      position: relative;
+      overflow: hidden;
+      padding: 1.75rem;
+      border: 1px solid var(--rule);
+      background: var(--bg);
+    }
+    .wm-demo > p { position: relative; z-index: 0; }
+    .wm-demo::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.1;
+      background-repeat: repeat;
+      background-image: url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27300%27 height=%27300%27%3E%3Ctext x=%2750%25%27 y=%2750%25%27 font-size=%2730%27 font-weight=%27bold%27 fill=%27grey%27 font-family=%27sans-serif%27 text-anchor=%27middle%27 dominant-baseline=%27middle%27 transform=%27rotate(-45 150 150)%27%3EDRAFT%3C/text%3E%3C/svg%3E');
+    }
+
+    /* LLM gutter specimen: the real .wm-gutter-text overhangs the post by
+       2.25rem, so the wrapper reserves that room and clips the rest. */
+    .wmg-demo { position: relative; overflow: hidden; padding: 1.25rem 3.25rem 1.25rem 1.25rem; border: 1px solid var(--rule); background: var(--bg); }
+    .wmg-demo .post { max-width: none; min-height: 9rem; }
+    .wmg-demo .post p { margin: 0; font-size: 0.9rem; color: var(--fg-2); }
+    .spec .post-nav { margin-top: 0; }
+    .spec .post-nav + .post-nav { margin-top: 1.5rem; }
+    .wmg-demo .wm-gutter-text { right: 0; }
+
+    @media (max-width: 720px) {
+      .spec.dual { grid-template-columns: 1fr; }
+      .closeup { grid-template-columns: 1fr; }
+      .type-row { grid-template-columns: 1fr; }
+      .scale-row { grid-template-columns: 4rem 1fr 5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <!-- Site header — same component as production -->
+    <header class="top">
+      <div class="id"><a href="/" class="naked">jmc<span class="dot">@</span>constans.dev</a></div>
+      <nav aria-label="Primary">
+        <a href="/projects/">work</a>
+        <a href="/writing/">writing</a>
+        <a href="/client/">portal</a>
+        <a href="/design/" aria-current="page">design</a>
+      </nav>
+    </header>
+
+    <main>
+
+      <h1 class="page-title">Design system<span class="dot">.</span></h1>
+      <p class="page-sub">constans.dev · v1 · extracted from <code style="font-family:var(--font-mono); text-transform: none; letter-spacing: 0; color: var(--fg-2);">site.css</code></p>
+
+      <p style="color: var(--fg-2); max-width: 64ch; line-height: 1.7; margin: 0 0 2rem;">
+        One sheet. Monospace, warm-neutral, terracotta accent, the orange
+        dot as signature. This page is rendered <em>with</em> the system
+        it documents — it pulls
+        <code style="font-family:var(--font-mono);">/site.css</code>
+        directly, so the swatches and components on this page are the
+        ones the site actually ships<span class="dot">.</span>
+      </p>
+
+      <!-- In-page TOC -->
+      <nav class="ds-toc" aria-label="On this page">
+        <span class="ds-toc-l">on this page</span>
+        <a href="#brand">brand</a>
+        <a href="#color">color</a>
+        <a href="#type">type</a>
+        <a href="#scale">spacing</a>
+        <a href="#flourishes">flourishes</a>
+        <a href="#components">components</a>
+        <a href="#layout">layout</a>
+        <a href="#whitepaper">white paper</a>
+        <a href="#voice">voice</a>
+      </nav>
+
+      <!-- ============================================================
+           01 · BRAND
+           ============================================================ -->
+      <section class="ds" id="brand">
+        <div class="ds-h"><span class="ds-num">/ 01</span><h2>Brand</h2></div>
+        <p class="ds-lede">
+          The site has one identity element: a terracotta dot at terminal
+          positions. It stamps the masthead (<code>jmc@constans.dev</code>),
+          the period after every page title, and the trailing punctuation
+          of post bodies. Used sparingly — two stamps per post, total. The
+          dot is the entire brand; everything else is structural typography.
+        </p>
+
+        <div class="spec">
+          <div class="spec-label">Masthead identity</div>
+          <div style="font-family: var(--font-mono); font-size: 1.4rem; letter-spacing: -0.01em;">jmc<span class="dot">@</span>constans.dev</div>
+        </div>
+
+        <div class="spec">
+          <div class="spec-label">Display name treatment — home page</div>
+          <div style="font-family: var(--font-mono); font-weight: 700; font-size: clamp(2rem, 5vw, 3.6rem); line-height: 0.95; letter-spacing: -0.04em;">
+            <span style="display:block;">J<span class="dot">.</span> Michael</span>
+            <span style="display:block; letter-spacing: calc(1ch / 8 - 0.04em);">Constans<span class="dot">.</span></span>
+          </div>
+        </div>
+
+        <div class="spec">
+          <div class="spec-label">Access login logo — <code>/access-logo.svg</code></div>
+          <img src="/access-logo.svg" alt="constans.dev wordmark as shown on the Cloudflare Access login page" height="48">
+        </div>
+        <ul class="anatomy">
+          <li>The Access login page carries the same identity: <code>site/access-logo.svg</code>, drawn on a dark background</li>
+          <li>The logo may use only two fills: <code>--fg</code> light <code>#1a1a18</code> and <code>--accent</code> <code>#d97757</code>. The contract check fails any other</li>
+          <li>The Access <code>login_design</code> takes the dark tokens: background <code>--bg</code> <code>#16161a</code>, text <code>--fg</code> <code>#f4f3ef</code>, plus the footer line and the logo path</li>
+          <li>That coupling is why <code>--accent</code>, dark <code>--bg</code> and dark <code>--fg</code> do not change when the contrast tokens do</li>
+        </ul>
+      </section>
+
+      <!-- ============================================================
+           02 · COLOR
+           ============================================================ -->
+      <section class="ds" id="color">
+        <div class="ds-h"><span class="ds-num">/ 02</span><h2>Color</h2></div>
+        <p class="ds-lede">
+          Nine tokens. Warm neutrals (slight yellow in light, slight blue
+          in dark) so the page reads as paper-with-ink rather than UI. One
+          accent — terracotta — at a single chroma (plus one darker shade of
+          it for small text, <code>--accent-text</code>), hue-shifted slightly
+          warmer in dark mode for legibility. Saturation is kept low on
+          everything else so the accent does its job.
+        </p>
+
+        <div class="ds-sub">Tokens — light</div>
+        <div class="scheme-light token-grid">
+          <div class="swatch"><div class="chip" style="background: #fafaf7;"></div><div class="name">--bg</div><div class="hex">#fafaf7</div><div class="use">page background</div></div>
+          <div class="swatch"><div class="chip" style="background: #f1f0eb;"></div><div class="name">--bg-2</div><div class="hex">#f1f0eb</div><div class="use">code / tag / pill</div></div>
+          <div class="swatch"><div class="chip" style="background: #1a1a18;"></div><div class="name">--fg</div><div class="hex">#1a1a18</div><div class="use">body text</div></div>
+          <div class="swatch"><div class="chip" style="background: #4a4a47;"></div><div class="name">--fg-2</div><div class="hex">#4a4a47</div><div class="use">secondary copy</div></div>
+          <div class="swatch"><div class="chip" style="background: #6c6c68;"></div><div class="name">--fg-3</div><div class="hex">#6c6c68</div><div class="use">meta / labels</div></div>
+          <div class="swatch"><div class="chip" style="background: #d5d3cc;"></div><div class="name">--rule</div><div class="hex">#d5d3cc</div><div class="use">hairlines</div></div>
+          <div class="swatch"><div class="chip" style="background: #8b8880;"></div><div class="name">--rule-strong</div><div class="hex">#8b8880</div><div class="use">control borders</div></div>
+          <div class="swatch"><div class="chip" style="background: #d97757;"></div><div class="name">--accent</div><div class="hex">#d97757</div><div class="use">terracotta · the dot</div></div>
+          <div class="swatch"><div class="chip" style="background: #ae5031;"></div><div class="name">--accent-text</div><div class="hex">#ae5031</div><div class="use">accent as small text</div></div>
+        </div>
+
+        <div class="ds-sub">Tokens — dark</div>
+        <div class="scheme-dark token-grid">
+          <div class="swatch"><div class="chip" style="background: #16161a;"></div><div class="name">--bg</div><div class="hex">#16161a</div><div class="use">page background</div></div>
+          <div class="swatch"><div class="chip" style="background: #1f1f24;"></div><div class="name">--bg-2</div><div class="hex">#1f1f24</div><div class="use">code / tag / pill</div></div>
+          <div class="swatch"><div class="chip" style="background: #f4f3ef;"></div><div class="name">--fg</div><div class="hex">#f4f3ef</div><div class="use">body text</div></div>
+          <div class="swatch"><div class="chip" style="background: #c4c2ba;"></div><div class="name">--fg-2</div><div class="hex">#c4c2ba</div><div class="use">secondary copy</div></div>
+          <div class="swatch"><div class="chip" style="background: #8a8882;"></div><div class="name">--fg-3</div><div class="hex">#8a8882</div><div class="use">meta / labels</div></div>
+          <div class="swatch"><div class="chip" style="background: #2e2e34;"></div><div class="name">--rule</div><div class="hex">#2e2e34</div><div class="use">hairlines</div></div>
+          <div class="swatch"><div class="chip" style="background: #6b6b73;"></div><div class="name">--rule-strong</div><div class="hex">#6b6b73</div><div class="use">control borders</div></div>
+          <div class="swatch"><div class="chip" style="background: #e08a6a;"></div><div class="name">--accent</div><div class="hex">#e08a6a</div><div class="use">terracotta · warmer</div></div>
+          <div class="swatch"><div class="chip" style="background: #e08a6a;"></div><div class="name">--accent-text</div><div class="hex">#e08a6a</div><div class="use">= --accent in dark</div></div>
+        </div>
+
+        <p class="ds-lede" style="margin-top: 2rem;">
+          Light and dark are bound to <code>prefers-color-scheme</code>. No
+          toggle UI is shipped — the system honors the user's OS setting.
+        </p>
+
+<pre class="snippet"><span class="k">:root</span> {
+  <span class="c">/* light · default */</span>
+  --bg: #fafaf7;  --bg-2: #f1f0eb;
+  --fg: #1a1a18;  --fg-2: #4a4a47;  --fg-3: #6c6c68;
+  --rule: #d5d3cc;  --rule-strong: #8b8880;
+  --accent: #d97757;  --accent-text: #ae5031;
+}
+<span class="k">@media (prefers-color-scheme: dark)</span> {
+  <span class="k">:root</span> { <span class="c">/* dark · slightly warmer accent */</span>
+    --bg: #16161a;  --bg-2: #1f1f24;
+    --fg: #f4f3ef;  --fg-2: #c4c2ba;  --fg-3: #8a8882;
+    --rule: #2e2e34;  --rule-strong: #6b6b73;
+    --accent: #e08a6a;  --accent-text: #e08a6a;
+  }
+}</pre>
+
+        <div class="ds-sub">Small text, indicators and warnings</div>
+        <ul class="anatomy">
+          <li><code>--accent</code> stays for the brand and large flourishes: the dot, the masthead <code>@</code>, the favicon, fills and rules. At <code>#d97757</code> on <code>--bg</code> it is 2.99:1, too low for small text</li>
+          <li>Where the accent is small text or an indicator (link and button hover, the current nav item, a warning), use <code>--accent-text</code>: <code>#ae5031</code> in light (5.03:1 on <code>--bg</code>, 4.61:1 on <code>--bg-2</code>), equal to <code>--accent</code> in dark (6.89:1, 6.26:1)</li>
+          <li>A warning is never colour alone: the word, weight 700, a 1px border and a named next step carry it, and <code>--accent-text</code> is the fourth signal. Only a full state, such as 50 of 50 seats, is a filled label</li>
+          <li><code>--fg-3</code> and <code>--rule-strong</code> were corrected in both themes so small secondary text reaches 4.5:1 and control borders reach 3:1 on <code>--bg</code> and <code>--bg-2</code>. The floors are enforced in <code>config/site-portal-contract.toml</code> under <code>[contrast]</code></li>
+        </ul>
+
+        <div class="ds-sub">Shared by the Workers</div>
+        <p class="ds-lede">
+          The portal and the demo Worker are self-contained: they cannot link
+          <code>site.css</code>, whose filename is fingerprinted. Each carries
+          the same palette in its own stylesheet, and the contract check fails
+          the build if any token drifts from the table above. The demo keeps
+          one deliberate difference: its <code>--font-mono</code> is the system
+          stack, with no web font.
+        </p>
+      </section>
+
+      <!-- ============================================================
+           03 · TYPE
+           ============================================================ -->
+      <section class="ds" id="type">
+        <div class="ds-h"><span class="ds-num">/ 03</span><h2>Type</h2></div>
+        <p class="ds-lede">
+          One family: <strong style="color:var(--fg);">JetBrains Mono</strong>
+          at weights 400 / 500 / 600 / 700. Used everywhere — display, body,
+          UI, labels. The choice carries the engineering tone without
+          requiring any further visual gestures. Body sits at 15px / 1.6.
+          Display uses tight negative tracking (<code>letter-spacing: -0.03em</code>
+          to <code>-0.04em</code>) to compensate for the mono's open counters.
+        </p>
+
+        <div class="spec">
+          <div class="type-row">
+            <div class="type-meta"><strong>Display L</strong>clamp(2.6rem, 7.2vw, 5.5rem)<br>700 · tracking -0.04em<br>line-height 0.95</div>
+            <div class="type-sample" style="font-weight: 700; font-size: clamp(2.6rem, 7.2vw, 5.5rem); letter-spacing: -0.04em; line-height: 0.95;">Constans<span class="dot">.</span></div>
+          </div>
+          <div class="type-row">
+            <div class="type-meta"><strong>Page title</strong>clamp(2rem, 5vw, 3.5rem)<br>700 · tracking -0.03em</div>
+            <div class="type-sample" style="font-weight: 700; font-size: clamp(2rem, 5vw, 3.5rem); letter-spacing: -0.03em; line-height: 1;">Design system<span class="dot">.</span></div>
+          </div>
+          <div class="type-row">
+            <div class="type-meta"><strong>Post H1</strong>clamp(1.8rem, 4vw, 2.6rem)<br>700 · text-wrap balance</div>
+            <div class="type-sample" style="font-weight: 700; font-size: clamp(1.8rem, 4vw, 2.6rem); letter-spacing: -0.03em; line-height: 1.15;">What bets are you making with your attention<span class="qm">?</span></div>
+          </div>
+          <div class="type-row">
+            <div class="type-meta"><strong>Section H2</strong>1.4rem · 600<br>tracking -0.02em</div>
+            <div class="type-sample" style="font-weight: 600; font-size: 1.4rem; letter-spacing: -0.02em;">Determinism under load</div>
+          </div>
+          <div class="type-row">
+            <div class="type-meta"><strong>Body</strong>15px · 1.6 · 400<br>color var(--fg)</div>
+            <div class="type-sample" style="font-size: 15px; line-height: 1.6;">Research-grounded systems architecture. Deterministic, audit-ready AI infrastructure for the enterprise.</div>
+          </div>
+          <div class="type-row">
+            <div class="type-meta"><strong>Secondary</strong>0.92rem · 400<br>color var(--fg-2)</div>
+            <div class="type-sample" style="font-size: 0.92rem; color: var(--fg-2);">A short summary of the project, in a single calm sentence. Sits beneath the title at a softer weight.</div>
+          </div>
+          <div class="type-row">
+            <div class="type-meta"><strong>Meta / label</strong>0.78rem · uppercase<br>tracking 0.08em · var(--fg-3)</div>
+            <div class="type-sample" style="font-size: 0.78rem; color: var(--fg-3); letter-spacing: 0.08em; text-transform: uppercase;">2026 may 18 · note</div>
+          </div>
+          <div class="type-row">
+            <div class="type-meta"><strong>Micro</strong>0.66–0.72rem<br>tracking 0.12–0.14em · uppercase</div>
+            <div class="type-sample" style="font-size: 0.72rem; color: var(--fg-3); letter-spacing: 0.14em; text-transform: uppercase;">/ section header</div>
+          </div>
+        </div>
+
+<pre class="snippet"><span class="c">/* The single font stack. No serif. No sans fallback by design. */</span>
+<span class="k">--font-mono</span>: "JetBrains Mono", ui-monospace, "SFMono-Regular",
+              Consolas, "Liberation Mono", Menlo, monospace;</pre>
+      </section>
+
+      <!-- ============================================================
+           04 · SPACING / SCALE
+           ============================================================ -->
+      <section class="ds" id="scale">
+        <div class="ds-h"><span class="ds-num">/ 04</span><h2>Spacing &amp; measure</h2></div>
+        <p class="ds-lede">
+          No formal spacing scale — the system reaches for round
+          fractions of <code>rem</code> and <code>vh</code> directly.
+          The values below are the ones used repeatedly; treat them as
+          a vocabulary rather than a grid.
+        </p>
+
+        <div class="spec compact">
+          <div class="scale-row"><div class="scale-name">0.5rem</div><div class="scale-bar"><div class="scale-bar-fill" style="width: 8px;"></div></div><div class="scale-px">8px · gap</div></div>
+          <div class="scale-row"><div class="scale-name">0.75rem</div><div class="scale-bar"><div class="scale-bar-fill" style="width: 12px;"></div></div><div class="scale-px">12px · gap</div></div>
+          <div class="scale-row"><div class="scale-name">1rem</div><div class="scale-bar"><div class="scale-bar-fill" style="width: 16px;"></div></div><div class="scale-px">16px · gap</div></div>
+          <div class="scale-row"><div class="scale-name">1.5rem</div><div class="scale-bar"><div class="scale-bar-fill" style="width: 24px;"></div></div><div class="scale-px">24px · gap / row</div></div>
+          <div class="scale-row"><div class="scale-name">2rem</div><div class="scale-bar"><div class="scale-bar-fill" style="width: 32px;"></div></div><div class="scale-px">32px · row padding</div></div>
+          <div class="scale-row"><div class="scale-name">2.5rem</div><div class="scale-bar"><div class="scale-bar-fill" style="width: 40px;"></div></div><div class="scale-px">40px · section break</div></div>
+          <div class="scale-row"><div class="scale-name">3rem</div><div class="scale-bar"><div class="scale-bar-fill" style="width: 48px;"></div></div><div class="scale-px">48px · sidekick gap</div></div>
+          <div class="scale-row"><div class="scale-name">4rem</div><div class="scale-bar"><div class="scale-bar-fill" style="width: 64px;"></div></div><div class="scale-px">64px · section</div></div>
+        </div>
+
+        <div class="ds-sub">Layout constants</div>
+        <ul class="anatomy">
+          <li><code>--measure: 60ch</code> — default reading width</li>
+          <li>Post / paper body: <code>max-width: 68ch</code>; sidekick post: <code>60ch</code></li>
+          <li>Page shell: <code>max-width: 1100px</code>, padding <code>clamp(1.25rem, 4vw, 3rem)</code></li>
+          <li>Mobile breakpoint: <code>@media (max-width: 720px)</code></li>
+          <li>Border radii: <code>2–4px</code>. Nothing pill-shaped except the social pills.</li>
+        </ul>
+      </section>
+
+      <!-- ============================================================
+           05 · FLOURISHES (.dot, .qm)
+           ============================================================ -->
+      <section class="ds" id="flourishes">
+        <div class="ds-h"><span class="ds-num">/ 05</span><h2>Flourishes</h2></div>
+        <p class="ds-lede">
+          The terracotta dot has two officially-sanctioned forms.
+          <code>.dot</code> colors a literal period (or <code>@</code>) at a
+          terminal position. <code>.qm</code> overlays a small accent disc
+          on top of a question mark's own dot. Both belong only at the end
+          of titles, mastheads, and the trailing punctuation of post bodies.
+        </p>
+
+        <div class="closeup">
+          <div>
+            <div class="spec-label">.dot — period at title scale</div>
+            <div class="glyph">.<span style="color:var(--accent);">.</span></div>
+          </div>
+          <div>
+            <div class="spec-label">.qm — accent over '?'</div>
+            <div class="glyph"><span class="qm">?</span></div>
+          </div>
+        </div>
+
+        <p class="ds-lede">
+          The trailing period of a post body is wrapped automatically by
+          the autoscript in <code>_includes/footer.liquid</code>: it walks
+          the last paragraph of <code>.post-body</code> /
+          <code>.wp-body</code> and wraps a terminal <code>.</code> or
+          <code>?</code> in <code>.dot</code> / <code>.qm</code>.
+          Hand-authored markers win — the script won't double-wrap.
+        </p>
+
+<pre class="snippet"><span class="k">.dot</span> { color: var(--accent); }
+
+<span class="k">.qm</span> {
+  position: relative; display: inline-block;
+  line-height: 1; vertical-align: baseline;
+}
+<span class="k">.qm::after</span> {
+  content: ""; position: absolute; left: 50%;
+  bottom: var(--qm-bottom, 0.13em);
+  width:  var(--qm-w, 0.18em);
+  height: var(--qm-h, 0.14em);
+  background: var(--accent); border-radius: 50%;
+  transform: translateX(calc(-50% + var(--qm-x, 0em)));
+}</pre>
+      </section>
+
+      <!-- ============================================================
+           06 · COMPONENTS
+           ============================================================ -->
+      <section class="ds" id="components">
+        <div class="ds-h"><span class="ds-num">/ 06</span><h2>Components</h2></div>
+        <p class="ds-lede">
+          A small kit. Every component is reusable across pages — they're
+          what gives the site its consistency in spite of having no JS
+          framework and no build step.
+        </p>
+
+        <!-- Tag pill -->
+        <div class="ds-sub">.tag — inline metadata pill</div>
+        <div class="spec compact">
+          <div class="shelf">
+            <span class="tag">deterministic</span>
+            <span class="tag">audit</span>
+            <span class="tag">infra</span>
+            <span class="tag">2026</span>
+          </div>
+        </div>
+        <ul class="anatomy">
+          <li>0.72rem mono on <code>--bg-2</code> with 1px <code>--rule</code> border</li>
+          <li>Padding <code>1px 7px</code>, radius <code>3px</code>, color <code>--fg-2</code></li>
+          <li>Used in project meta, paper meta, post tags, anywhere a label needs containment</li>
+        </ul>
+
+        <!-- Kind badge -->
+        <div class="ds-sub">.kind — content-type badge</div>
+        <div class="spec compact">
+          <div class="shelf">
+            <span class="kind">note</span>
+            <span class="kind paper">paper</span>
+            <span class="kind" style="background: var(--fg); color: var(--bg); border-color: var(--fg);">white paper</span>
+          </div>
+        </div>
+        <ul class="anatomy">
+          <li>0.66rem mono, uppercase, tracking <code>0.12em</code></li>
+          <li><code>note</code> — default · <code>bg-2</code> fill, <code>rule</code> border</li>
+          <li><code>paper</code> — accent outlined · transparent fill, accent border + text</li>
+          <li><code>whitepaper</code> — inverse fill · matches <code>.act.primary</code>, signals weight</li>
+          <li>Lives in the <code>.w-mixed</code> writing feed, never alone</li>
+        </ul>
+
+        <!-- Action buttons -->
+        <div class="ds-sub">.act — primary &amp; ghost action</div>
+        <div class="spec compact">
+          <div class="act-row" style="margin: 0;">
+            <a class="act primary" href="#">Read paper <span class="arr">↗</span></a>
+            <a class="act" href="#">PDF <span class="arr">↓</span></a>
+            <a class="act" href="#">Cite <span class="arr">›</span></a>
+          </div>
+        </div>
+        <ul class="anatomy">
+          <li>Two variants only: <code>.act</code> (ghost) and <code>.act.primary</code> (inverted)</li>
+          <li>Hover swaps to <code>--accent-text</code> on both border and text (primary: background)</li>
+          <li>Arrow glyph in <code>.arr</code> dims to <code>--fg-3</code> at rest</li>
+        </ul>
+
+        <!-- Social pill -->
+        <div class="ds-sub">Social pill — home page outbound</div>
+        <div class="spec compact">
+          <div class="shelf">
+            <a href="#" style="font-size: 0.78rem; color: var(--fg-2); border: 1px solid var(--rule-strong); padding: 0.35rem 0.75rem; border-radius: 2px; border-bottom: 1px solid var(--rule-strong);">github</a>
+            <a href="#" style="font-size: 0.78rem; color: var(--fg-2); border: 1px solid var(--rule-strong); padding: 0.35rem 0.75rem; border-radius: 2px; border-bottom: 1px solid var(--rule-strong);">linkedin</a>
+            <a href="#" style="font-size: 0.78rem; color: var(--fg-2); border: 1px solid var(--rule-strong); padding: 0.35rem 0.75rem; border-radius: 2px; border-bottom: 1px solid var(--rule-strong);">public-key</a>
+            <a href="#" style="font-size: 0.78rem; color: var(--fg-2); border: 1px solid var(--rule-strong); padding: 0.35rem 0.75rem; border-radius: 2px; border-bottom: 1px solid var(--rule-strong);">email</a>
+          </div>
+        </div>
+
+        <div class="ds-sub">.tag-link — linked tags row &amp; tag index row</div>
+        <div class="spec">
+          <div class="post-sidekick" style="max-width: none; display: block; padding: 0 0 1rem;">
+            <aside class="meta" aria-label="linked tags specimen">
+              <div class="row"><span class="l">tags</span><span class="v"><a class="tag-link" href="#">category-theory</a> · <a class="tag-link" href="#">industrial-organization</a> · <a class="tag-link" href="#">llm</a></span></div>
+            </aside>
+          </div>
+          <div class="w-mixed">
+            <a class="row" href="#"><span class="date">10 posts</span><div class="title">philosophy</div></a>
+            <a class="row" href="#"><span class="date">1 post</span><div class="title">industrial-organization</div></a>
+          </div>
+        </div>
+        <ul class="anatomy">
+          <li>Each tag in a post's tags row is a link to <code>/writing/tags/&lt;tag&gt;/</code>, in the muted, dotted-underline style of other sidebar links (<code>.wp-meta</code> on white papers). The <code>·</code> separators stay plain text. <code>.tag-link</code> is <code>white-space: nowrap</code> so a hyphenated tag wraps between tags, never inside one</li>
+          <li>The tag index at <code>/writing/tags/</code> reuses the <code>.w-mixed .row</code> grid: the count in the narrow column (<code>1 post</code>, <code>10 posts</code>, agreeing with its noun) and the tag in the wide one. A tag page is a <code>.post-row</code> list like <code>/writing/</code>, with <code>← all tags</code> and <code>all writing</code> links in <code>.feed-link</code></li>
+        </ul>
+
+        <!-- Post row / mixed feed -->
+        <div class="ds-sub">.post-row / .w-mixed — list rows</div>
+        <div class="spec" style="padding: 0 1.5rem;">
+          <div class="post-index">
+            <a class="post-row" href="#">
+              <span class="date">2026 may 18</span>
+              <div>
+                <div class="title">What bets are you making with your attention<span class="qm">?</span></div>
+                <p class="excerpt">Every minute is a wager. Returns are paid in patterns laid down.</p>
+              </div>
+            </a>
+            <a class="post-row" href="#">
+              <span class="date">2026 apr 02</span>
+              <div>
+                <div class="title">Determinism under load<span class="dot">.</span></div>
+                <p class="excerpt">Notes on building audit-ready inference that doesn't drift across deploys.</p>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <!-- Project case -->
+        <div class="ds-sub">.case — project case card</div>
+        <div class="spec" style="padding: 1.5rem;">
+          <article class="case">
+            <div class="case-thumb">screenshot · 21:9</div>
+            <div class="case-meta"><span>2026 · client</span><span>infra</span></div>
+            <h2><a href="#">Cobalt</a></h2>
+            <p class="body">Deterministic agent runtime. Schemas pinned, traces signed, replay
+              guaranteed bit-identical across the same input set.</p>
+            <div class="case-tags">
+              <span class="tag">determinism</span>
+              <span class="tag">audit</span>
+              <span class="tag">go</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- Paper meta sidekick -->
+        <div class="ds-sub">.post-sidekick — paper / note layout</div>
+        <div class="spec" style="padding: 1.5rem;">
+          <div class="post-sidekick" style="max-width: none;">
+            <aside class="meta" aria-label="paper meta specimen">
+              <div class="row"><span class="l">venue</span><span class="v">arXiv preprint</span></div>
+              <div class="row"><span class="l">date</span><span class="v">2026 mar 04</span></div>
+              <div class="row"><span class="l">tags</span><span class="v"><span class="tag">determinism</span><span class="tag">tooling</span></span></div>
+              <div class="row"><span class="l">cite</span><span class="v"><a href="#">bibtex</a></span></div>
+            </aside>
+            <article class="paper">
+              <header class="paper-head">
+                <p class="paper-kicker">preprint · march 2026</p>
+                <h1>Replay-stable inference for audit-grade agents<span class="dot">.</span></h1>
+                <p class="paper-meta"><span class="l">authors</span> J. Michael Constans</p>
+              </header>
+              <div class="abstract">
+                <h2>Abstract</h2>
+                <p>We describe a runtime that produces bit-identical traces across
+                the same input set under bounded deployment drift, and the
+                conditions under which that guarantee holds.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- LLM-use disclosure -->
+        <div class="ds-sub">.lvl-meter — llm-use marker</div>
+        <div class="spec compact">
+          <div class="shelf">
+            <span><span class="lvl-meter"><span class="sr-only">llm use: slop. </span><i></i><i></i><i></i></span>slop</span>
+            <span><span class="lvl-meter"><span class="sr-only">llm use: rough-draft. </span><i class="on"></i><i></i><i></i></span>rough-draft</span>
+            <span><span class="lvl-meter"><span class="sr-only">llm use: draft. </span><i class="on"></i><i class="on"></i><i></i></span>draft</span>
+            <span>final (no meter)</span>
+          </div>
+        </div>
+        <ul class="anatomy">
+          <li>Three 6 × 10px pips, 1px <code>--rule-strong</code> border, 2px apart; filled pips use <code>--fg-3</code>. slop 0, rough-draft 1, draft 2; <code>final</code> draws nothing</li>
+          <li>The level is also text: an <code>.sr-only</code> label inside the meter. Where a visible label sits beside it (the level list), hide the meter from screen readers instead</li>
+        </ul>
+
+        <div class="ds-sub">.llm-callout — writing index</div>
+        <div class="spec">
+          <p class="llm-callout" style="margin: 0;"><span class="l">llm use</span><span>Some writing here is LLM-assisted, and each piece is labeled by how much.</span><a href="/writing/on-llm-assisted-writing/">how it’s labeled →</a></p>
+        </div>
+        <ul class="anatomy">
+          <li>One line above the list: label in <code>--accent-text</code> (0.66rem, 0.12em tracking, uppercase), a sentence in <code>--fg-2</code>, and a right-aligned link. It wraps on phones; give it bottom margin so its hairline does not double up with the first row</li>
+        </ul>
+
+        <div class="ds-sub">.wm-gutter — post watermark &amp; sidebar llm row</div>
+        <div class="spec">
+          <div class="wmg-demo">
+            <article class="post wm-gutter">
+              <span class="wm-gutter-text" aria-hidden="true">llm · rough-draft · llm · rough-draft · llm · rough-draft · llm · rough-draft · </span>
+              <p>A labelled note. The vertical line runs down the right edge, outside the column, and is clipped to the post height.</p>
+            </article>
+          </div>
+          <div class="post-sidekick" style="max-width: none; display: block;">
+            <aside class="meta" aria-label="llm row specimen">
+              <div class="row"><span class="l">date</span><span class="v">2026 may 18</span></div>
+              <div class="row"><span class="l">llm</span><span class="v v-accent">rough-draft</span> <span class="v"><a href="#">what’s this?</a></span></div>
+            </aside>
+          </div>
+        </div>
+        <ul class="anatomy">
+          <li><code>.wm-gutter</code> goes on a <code>.post</code> or <code>.paper</code> (both need <code>position: relative</code>) and holds an <code>aria-hidden</code> <code>.wm-gutter-text</code>: <code>writing-mode: vertical-rl</code>, 0.62rem, 0.4em tracking, uppercase, <code>--accent-text</code>, a 1px dashed left rule, <code>right: -2.25rem</code></li>
+          <li>The include <code>_includes/llm-gutter.liquid</code> repeats <code>llm · &lt;label&gt;</code> 90 times and the box clips it, so any post height fills without script</li>
+          <li>Hidden at 880px and below (the article then sits too close to the viewport edge) and in print. The sidebar <code>llm</code> row, a <code>&lt;span&gt;</code> in <code>.wp-meta</code> on whitepapers, carries the label there. It is not shown for <code>final</code></li>
+          <li>The specimen above is wrapped to stay inside its frame; on the real page the text overhangs the column. It is hidden when this window is 880px or narrower</li>
+        </ul>
+
+        <div class="ds-sub">.llm-note .lvls — level list</div>
+        <div class="spec">
+          <div class="llm-note"><div class="lvls">
+            <div class="lvl"><h3><span class="lvl-meter" aria-hidden="true"><i class="on"></i><i></i><i></i></span>rough-draft</h3><div><p>Generated, then read end to end and edited.</p><div class="assume">read by a human: <b>yes</b> · directed by a human: <b>no</b></div></div></div>
+            <div class="lvl"><h3>final</h3><div><p>The author's own writing, which the author stands behind.</p><div class="assume">endorsed by the author: <b>yes</b></div></div></div>
+          </div></div>
+        </div>
+        <ul class="anatomy">
+          <li>One hairline row per level: a 9rem column with the meter above the label, then short paragraphs and a <code>--fg-3</code> note. One column below 640px. The <code>final</code> row shows the plain word, no meter. Keep the list as one raw HTML block with no blank lines, so Markdown leaves it alone</li>
+        </ul>
+
+        <!-- ===== Portal and admin components ===== -->
+        <div class="ds-sub">Portal components — shared by the customer portal and the admin dashboard</div>
+        <p class="ds-lede">
+          The portal is server-rendered, with no JavaScript and no external
+          resources. Components are named by <code>data-component</code> and
+          <code>data-state</code> attributes and carry no <code>style</code>
+          attribute: every value lives in the stylesheet. Phone layout follows
+          container queries on the page frame, not the viewport. The data
+          below is invented.
+        </p>
+
+        <div class="ds-sub">Status label &amp; admin nav item</div>
+        <div class="spec ps compact">
+          <div class="shelf">
+            <span class="status-label">active</span>
+            <span class="status-label">in sync</span>
+            <span class="status-label warn">near limit</span>
+            <span class="status-label warn">permissions out of date</span>
+            <span class="status-label full">at limit</span>
+            <span class="status-label">Active · Phase 2</span>
+            <span class="status-label none">not set</span>
+          </div>
+          <nav class="navdemo" aria-label="Primary (specimen)"><a href="#">work</a><a href="#">writing</a><a href="#">portal</a><a class="cur" href="#">admin</a></nav>
+        </div>
+        <ul class="anatomy">
+          <li>Kinds: <code>customer</code>, <code>sync</code>, <code>seats</code>, <code>engagement</code>, and <code>lifecycle</code>, reserved for subdomain stages. The word is always the signal</li>
+          <li>Neutral: <code>--fg-2</code> on <code>--bg</code>, 1px <code>--rule</code>. Warning: <code>--accent-text</code>, weight 700, border in the same ink. Full: filled, the only filled label</li>
+          <li><code>admin</code> is a nav item shown only to the admin role, current on the admin dashboard and every preview</li>
+        </ul>
+
+        <div class="ds-sub">Attention summary, seat meter &amp; metric</div>
+        <div class="spec ps">
+          <div class="stack">
+            <div class="attention-summary attn">
+              <p class="as-head">1 needs attention</p>
+              <ul class="as-links"><li><a href="#"><strong>seats near limit →</strong></a></li></ul>
+              <p class="as-when">checked at page load · 2026 dec 12 · 16:10 utc</p>
+            </div>
+            <article class="card warn">
+              <div class="metric-head"><h3>zero trust seats · account-wide</h3><span class="status-label warn">near limit</span></div>
+              <p class="metric-value">48 <span class="unit">of 50 seats in use</span></p>
+              <svg class="meter" xmlns="http://www.w3.org/2000/svg" width="100%" height="46" aria-hidden="true" focusable="false">
+                <text x="80%" y="10" dx="-6" text-anchor="end">near limit · 40</text>
+                <rect class="meter-track" x="0.5" y="16.5" width="99.8%" height="13" rx="2"></rect>
+                <rect class="meter-fill" x="0.5" y="16.5" width="96%" height="13" rx="2"></rect>
+                <line class="meter-tick" x1="80%" x2="80%" y1="12" y2="34"></line>
+                <text x="0" y="44">0</text>
+                <text x="100%" y="44" text-anchor="end">50</text>
+              </svg>
+              <p class="metric-detail">2 seats left before the 50-seat limit</p>
+              <p class="next"><span class="next-label">next ·</span> free seats in Zero Trust before adding users</p>
+              <div class="card-meta">read live from Cloudflare at page load · 2026 dec 12 · 16:10 utc</div>
+            </article>
+          </div>
+        </div>
+        <ul class="anatomy">
+          <li>The attention summary answers "is anything wrong" before any card is read; it counts seats and sync, never a deliberately inactive customer</li>
+          <li>Numbers are text. The meter is an <code>aria-hidden</code> inline SVG drawn with attributes, so it needs no style attribute and scales with its card; the threshold comes from data</li>
+          <li>Every warning names its next step after <code>next ·</code>, with the command in <code>code</code></li>
+        </ul>
+
+        <div class="ds-sub">Data table &amp; filter bar</div>
+        <div class="spec ps">
+          <div class="stack">
+            <form class="filter-bar" action="#" method="get">
+              <label>customer<input type="text" name="customer" value="acme" autocomplete="off"></label>
+              <label>action<input type="text" name="action" placeholder="any action" autocomplete="off"></label>
+              <div class="rb-controls"><button class="act" type="submit">apply filters</button><a class="act" href="#">clear filters</a></div>
+            </form>
+            <table>
+              <caption>recent activity for customer <code>acme</code> · newest first</caption>
+              <thead><tr><th scope="col">when · utc</th><th scope="col">who</th><th scope="col">action</th><th scope="col">target</th></tr></thead>
+              <tbody>
+                <tr><td>2026 dec 05<span class="sub">10:30</span></td><td><code>a***@acme.example</code><span class="sub">member</span></td><td><code>download</code></td><td>deliv-acme-1</td></tr>
+                <tr><td>2026 dec 03<span class="sub">12:00</span></td><td><code>cli:portal-status-set</code><span class="sub">cli</span></td><td><code>status_set</code></td><td>acme → Active · Phase 2 [owner]</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <ul class="anatomy">
+          <li>Tables wrap and never truncate; the wrapper scrolls sideways on a phone, the page never does. The caption says what, how many and in what order</li>
+          <li>Controls are 2.25rem high with a 1px <code>--rule-strong</code> border (3:1 on the bar). The filter is a plain GET form, so a filtered view is a link</li>
+          <li>A filter that matches nothing draws no table: an empty state names both filters and links to clear them</li>
+        </ul>
+
+        <div class="ds-sub">Read-only banner, owner panel &amp; empty state</div>
+        <div class="spec ps">
+          <div class="stack">
+            <section class="read-only-banner" aria-labelledby="ds-ro">
+              <h4 id="ds-ro">read-only preview</h4>
+              <p>You are seeing <strong>Acme Systems</strong> (<code>acme</code>) as an owner sees it. Downloads and tool links are turned off. This preview is logged as admin_preview.</p>
+              <div class="rb-controls"><span>view as</span><a class="act cur" href="#" aria-current="page">owner</a><a class="act" href="#">member</a><a class="act" href="#">← back to fleet</a></div>
+            </section>
+            <article class="card">
+              <h3 class="es-label">Active · Phase 2</h3>
+              <p class="metric-detail">Determinism verification complete; architecture review scheduled for Dec 18.</p>
+              <div class="card-meta">updated 2026 dec 03</div>
+            </article>
+            <p class="empty">No customers yet. Add one with <code>mise run portal:customer:add</code>.</p>
+            <div><span class="off">read-only preview · download off</span></div>
+          </div>
+        </div>
+        <ul class="anatomy">
+          <li>The banner is a labelled region with a 1px <code>--fg</code> border, so it is unmistakable without colour; the current role carries <code>aria-current</code></li>
+          <li>Owner panels (engagement status, invoices &amp; billing) show only to owners and admins; an empty panel keeps its place with a line that names what is missing</li>
+          <li>Empty-state text is <code>--fg-2</code>, not <code>--fg-3</code>: the line is the whole message. Where an operator can fix it, the line names the command</li>
+          <li>In a preview, a download or tool link is replaced by a dashed <code>.off</code> note in the same slot, so card heights match the real page</li>
+        </ul>
+
+        <div class="ds-sub">Error &amp; status page</div>
+        <div class="spec ps">
+          <div class="err">
+            <p class="kicker">portal · 404</p>
+            <h4>not found<span class="dot">.</span></h4>
+            <p>No customer matches the slug <code>nope</code>. It may be mistyped, or the customer was never added.</p>
+            <a class="act" href="#">← back to fleet</a>
+          </div>
+        </div>
+        <ul class="anatomy">
+          <li>One pattern on the site, the portal and the demo: a kicker, a lowercase title with the dot, one sentence, and a named way back</li>
+          <li>The 403 says who the page is for and links to the visitor's own portal; a 404 names the missing thing; a 500 stays plain and goes home</li>
+        </ul>
+      </section>
+
+      <!-- ============================================================
+           07 · LAYOUT PRIMITIVES
+           ============================================================ -->
+      <section class="ds" id="layout">
+        <div class="ds-h"><span class="ds-num">/ 07</span><h2>Layout primitives</h2></div>
+        <p class="ds-lede">
+          Three frames cover the whole site: the page shell, the top
+          chrome (header + footer), and the sidekick grid for posts /
+          papers with metadata.
+        </p>
+
+        <div class="ds-sub">.page — root shell</div>
+        <ul class="anatomy">
+          <li><code>max-width: 1100px</code> centered, padding <code>4vh clamp(1.25rem, 4vw, 3rem) 6vh</code></li>
+          <li><code>display: flex; flex-direction: column; min-height: 100vh</code> — footer sticks down</li>
+        </ul>
+
+        <div class="ds-sub">header.top — masthead + nav</div>
+        <ul class="anatomy">
+          <li>Identity left, nav links right, both baseline-aligned</li>
+          <li>Bottom hairline (<code>--rule</code>), 2rem padding, 4vh margin</li>
+          <li>Current-page link gets <code>color: var(--accent)</code> and an <code>→</code> prefix</li>
+        </ul>
+
+        <div class="ds-sub">footer.site — micro-footer</div>
+        <ul class="anatomy">
+          <li>Two flex groups, justified ends, hairline divider above</li>
+          <li>0.74rem · <code>--fg-3</code>; separators rendered as a <code>·</code> in <code>--rule-strong</code></li>
+        </ul>
+
+        <div class="ds-sub">.post-sidekick — body + sticky meta</div>
+        <ul class="anatomy">
+          <li>Grid: <code>11rem 1fr</code>, gap <code>3rem</code>, max <code>980px</code></li>
+          <li>Side meta is <code>position: sticky; top: 2rem</code> on desktop, wraps to a horizontal row under 760px</li>
+        </ul>
+
+        <div class="ds-sub">.post-nav — older / newer pair</div>
+        <div class="spec">
+          <nav class="post-nav" aria-label="More writing (specimen)">
+            <a class="pn pn-prev" href="#"><span class="l">← older</span><span class="t">The Unreasonable Effectiveness of Category Theory in Preventing LLM Drift</span></a>
+            <a class="pn pn-next" href="#"><span class="l">newer →</span><span class="t">A shorter title</span></a>
+          </nav>
+          <nav class="post-nav" aria-label="More writing, oldest post (specimen)">
+            <span class="pn pn-empty" aria-hidden="true"></span>
+            <a class="pn pn-next" href="#"><span class="l">newer →</span><span class="t">The second post</span></a>
+          </nav>
+        </div>
+        <ul class="anatomy">
+          <li>Last child of <code>article.post</code> / <code>article.paper</code> (so it sits in the text column, not the sidebar) and before <code>footer.wp-foot</code> on white papers, where <code>.wp .post-nav</code> sets the 55ch measure and 0.78rem type</li>
+          <li>Two equal <code>minmax(0, 1fr)</code> columns, a 1px <code>--rule</code> hairline above, 3rem top margin, <code>clear: both</code> so a floated sidenote can't overlap it. Older sits left, newer right and right-aligned. Under 560px it stacks, older first</li>
+          <li>Label: 0.68rem, lowercase, 0.1em tracking, <code>--fg-3</code>. Title: 0.85rem, <code>--fg-2</code>. The whole cell is the link, with the dotted border removed so a wrapped title is not underlined; hover turns both to <code>--accent-text</code></li>
+          <li>The oldest or newest post renders an empty <code>aria-hidden</code> cell, so the other side stays put. Every nav needs a unique <code>aria-label</code> when more than one shares a page. Hidden in print. Because the gutter watermark spans the whole article, on a labelled post it runs beside the nav too</li>
+        </ul>
+      </section>
+
+      <!-- ============================================================
+           08 · WHITE PAPER LAYOUT
+           ============================================================ -->
+      <section class="ds" id="whitepaper">
+        <div class="ds-h"><span class="ds-num">/ 08</span><h2>White paper</h2></div>
+        <p class="ds-lede">
+          A long-form layout with Tufte-style sidenotes — adapted to
+          monospace + terracotta. Used for formal, full-text-on-page
+          publications where <code>.paper</code> (abstract + PDF link)
+          would feel too thin. Lives in
+          <code>whitepaper.css</code>, scoped under
+          <code>.wp</code> so it doesn't disturb the
+          <code>.post</code> / <code>.paper</code> layouts.
+          See <a href="/writing/determinism-under-load/">determinism-under-load</a>
+          for a populated example.
+        </p>
+
+        <div class="ds-sub">Layout anatomy</div>
+        <ul class="anatomy">
+          <li>Container <code>max-width: 920px</code>, <code>padding-right: 260px</code> reserving the right rail</li>
+          <li>Body column <code>max-width: 55ch</code>, set wider line-height (<code>1.75</code>) and slightly smaller body (<code>0.95rem</code>) than <code>.post</code></li>
+          <li>Sidenotes <code>float: right; clear: right; margin-right: -260px</code> — float into the reserved rail</li>
+          <li>Mobile (<code>&lt; 880px</code>): rail collapses, sidenotes inline with a left-accent rule</li>
+        </ul>
+
+        <div class="ds-sub">Authoring contract — sidenotes &amp; refs</div>
+        <p class="ds-lede" style="margin-bottom: 0.75rem;">
+          Source order is the only thing the author manages. The CSS
+          counter increments on each <code>.sn-ref</code> and the
+          following <code>.sidenote</code> reads the same value — so
+          refs and notes auto-match as long as you write them in pairs.
+        </p>
+
+<pre class="snippet">&lt;p&gt;The signature binds output to input + config at the time of
+execution<span class="k">&lt;span class="sn-ref"&gt;&lt;/span&gt;</span><span class="k">&lt;aside class="sidenote"&gt;</span>Whether
+a field is "meaningful" is a policy decision, not a technical
+one.<span class="k">&lt;/aside&gt;</span>. Replay produces a <span class="s">new</span> trace; the audit
+question is whether the new trace agrees on the meaningful fields.&lt;/p&gt;
+
+<span class="c">/* Unnumbered aside — same position, no leading number */</span>
+&lt;<span class="k">aside class="marginnote"</span>&gt;Trace IDs use ULIDs. Sortable
+by time, collision-resistant under load.&lt;/aside&gt;</pre>
+
+        <div class="ds-sub">Section auto-numbering</div>
+        <p class="ds-lede" style="margin-bottom: 0.75rem;">
+          <code>h2</code> inside <code>.wp-body</code> auto-numbers with
+          <code>§ 01</code>, <code>§ 02</code>, … via CSS counters.
+          <code>h3</code> gets <code>1.1</code>, <code>1.2</code>, …
+          and resets per <code>h2</code>. No author work required.
+        </p>
+
+        <div class="ds-sub">Drop cap</div>
+        <p class="ds-lede" style="margin-bottom: 0.75rem;">
+          First paragraph in <code>.wp-body</code> (or any paragraph
+          tagged <code>.lede</code>) gets a 3.4em terracotta drop cap.
+          Pass <code>data.no_drop: true</code> in front-matter or add
+          <code>.no-drop</code> on the body to suppress.
+        </p>
+
+        <div class="ds-sub">Watermark overlay</div>
+        <p class="ds-lede" style="margin-bottom: 0.75rem;">
+          Set <code>data.llm</code> in front-matter to <code>slop</code>,
+          <code>rough-draft</code> or <code>draft</code> and the
+          whitepaper layout stamps a tiled, diagonal watermark of that label
+          across the whole viewport. <code>final</code>, or omitting the key,
+          shows nothing. The label is uppercased
+          and drawn as an inline SVG data-URI tile, so it needs no image
+          asset and no JS.
+        </p>
+
+        <div class="spec">
+          <div class="spec-label">Contained demo · the real overlay is position: fixed, full-viewport</div>
+          <div class="wm-demo">
+            <p style="margin: 0 0 0.8rem; font-size: 0.95rem; line-height: 1.75; color: var(--fg);">Expressing the shape of a software architecture using Category Theory creates a skeleton upon which an LLM can iterate toward an implementation while catching intent drift at checkpoints.</p>
+            <p style="margin: 0; font-size: 0.95rem; line-height: 1.75; color: var(--fg-2);">The watermark tiles diagonally at 10% opacity, painted above the text but transparent to pointer events.</p>
+          </div>
+        </div>
+
+        <ul class="anatomy">
+          <li>Front-matter key <code>data.llm</code> — <code>slop</code>, <code>rough-draft</code>, <code>draft</code> or <code>final</code>; rendered uppercased, and skipped for <code>final</code> or unset</li>
+          <li>Tile: a 300×300 SVG <code>&lt;text&gt;</code>, 30px bold <code>grey</code>, <code>rotate(-45 150 150)</code>, centered; large enough that <code>ROUGH-DRAFT</code> is not clipped</li>
+          <li>Overlay: <code>position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 9999; pointer-events: none; opacity: 0.1; background-repeat: repeat</code></li>
+          <li>Theme-agnostic — fixed grey at 10% reads on both light and dark without referencing a token</li>
+          <li>The one rule in <code>whitepaper.css</code> not scoped under <code>.wp</code>: it's a viewport overlay, so it lives at the top level</li>
+        </ul>
+
+<pre class="snippet"><span class="c">--- front-matter ---</span>
+<span class="k">data</span>:
+  <span class="k">llm</span>: <span class="s">"draft"</span>        <span class="c"># slop | rough-draft | draft &rarr; tiled overlay; final or omitted &rarr; none</span>
+
+<span class="c">/* whitepaper.css */</span>
+<span class="k">.wp-watermark-overlay</span> {
+  position: fixed; top: 0; left: 0;
+  width: 100%; height: 100%; z-index: 9999;
+  pointer-events: none; opacity: 0.1;
+  background-repeat: repeat;
+  background-image: url("data:image/svg+xml,&hellip;rotate(-45 150 150)&hellip;");
+}</pre>
+
+        <div class="ds-sub">Front-matter contract</div>
+<pre class="snippet"><span class="c">---</span>
+<span class="k">layout</span>:         whitepaper.liquid
+<span class="k">title</span>:          <span class="s">"Determinism under load"</span>
+<span class="k">published_date</span>: 2026-05-26 09:00:00 -0500
+<span class="k">tags</span>: [determinism, audit, inference]
+<span class="k">data</span>:
+  <span class="k">subtitle</span>:       <span class="s">"A working definition of audit-grade inference."</span>
+  <span class="k">version</span>:        <span class="s">"1.0"</span>            <span class="c"># shown in kicker</span>
+  <span class="k">pages</span>:          <span class="s">"8 min · ~1,400 words"</span>
+  <span class="k">epigraph</span>:       <span class="s">"An audit is only as deep as its replays."</span>
+  <span class="k">epigraph_attr</span>:  <span class="s">"engineering folklore"</span>
+  <span class="k">pdf_url</span>:        <span class="s">"/papers/determinism-v1.pdf"</span>
+  <span class="k">llm</span>:            <span class="s">"draft"</span>           <span class="c"># tiled diagonal overlay; final or omitted = none</span>
+  <span class="k">no_drop</span>:        false           <span class="c"># skip drop cap</span>
+<span class="c">---</span></pre>
+
+        <div class="ds-sub">Used elements</div>
+        <ul class="anatomy">
+          <li><code>.wp-head</code> · kicker, h1, subtitle, meta row (author / length / tags / PDF)</li>
+          <li><code>.epigraph</code> · italic quote with attribution</li>
+          <li><code>.lede</code> · gets the drop cap</li>
+          <li><code>.sn-ref</code> + <code>.sidenote</code> · numbered aside</li>
+          <li><code>.marginnote</code> · unnumbered aside, same column</li>
+          <li><code>figure</code> · auto-numbered as <code>FIG 01 ·</code>, optional <code>.full-bleed</code></li>
+          <li><code>table</code> · uppercase mono headers, hairline rows</li>
+          <li><code>.wp-footnotes</code> · numbered references at end of doc</li>
+          <li><code>.wp-foot</code> · "← all writing" + year</li>
+          <li><code>.wp-watermark-overlay</code> · tiled diagonal draft watermark, fixed full-viewport (set via <code>data.llm</code>)</li>
+        </ul>
+
+        <div class="ds-sub">Promotion path</div>
+        <p class="ds-lede">
+          Currently lives in a separate <code>whitepaper.css</code> file,
+          following the same pattern the <code>.qm</code> flourish took
+          before it was promoted into <code>site.css</code>. Once two
+          or three white papers are out and the layout has stopped
+          churning, fold it into <code>site.css</code> proper.
+        </p>
+      </section>
+
+      <!-- ============================================================
+           09 · VOICE / RULES
+           ============================================================ -->
+      <section class="ds" id="voice">
+        <div class="ds-h"><span class="ds-num">/ 09</span><h2>Voice &amp; rules</h2></div>
+        <p class="ds-lede">
+          A small set of conventions worth writing down so the system
+          stays the system.
+        </p>
+
+        <ul class="anatomy">
+          <li>Lowercase nav labels (<code>work</code>, <code>writing</code>, <code>portal</code>) — never title case</li>
+          <li>Dates as <code>YYYY mon DD</code> — <code>2026 may 18</code> — uppercase, tracked</li>
+          <li>The dot belongs on title-end periods, the <code>@</code> of the masthead, and the trailing punctuation of post bodies — nowhere else</li>
+          <li>One accent color, one family, one set of borders. Don't introduce a second. The one exception is <code>--accent-text</code>, a darker shade of the same hue, used wherever the accent is small text or an indicator (hover, the current nav item, a warning, the llm gutter watermark and the callout label)</li>
+          <li>Saturated colors are reserved for the accent. Whites and blacks stay warm-neutral; never above <code>0.02</code> chroma</li>
+          <li>No icons. No emoji. Punctuation does the visual work where icons might otherwise</li>
+          <li>Borders are 1px hairlines (<code>--rule</code>) by default, 1px <code>--rule-strong</code> only on actionables</li>
+          <li>Animations: <code>transition: color 120ms, border-color 120ms</code> on links. No tween easings, no transforms on hover, no scaling</li>
+          <li>Status and error messages name the next step: a warning ends with <code>next ·</code> and the command in <code>code</code>; an error names what is missing and offers a way back</li>
+          <li>Labels, headings and actions are lowercase; sentences are sentence case and end with a full stop. No exclamation marks, no capitals for alarm</li>
+          <li>Other people's addresses are shown masked (first letter, asterisks, full domain). The signed-in user's own address is shown in full</li>
+          <li>Every control and link shows a 2px <code>--fg</code> focus ring on <code>:focus-visible</code>, offset 2px</li>
+          <li>Level labels are lowercase words, never icons or colour alone</li>
+          <li><code>final</code> is the absence of a marker, not a fourth badge: unlabelled and endorsed are the same thing</li>
+          <li>Counts agree with their noun: <code>1 needs attention</code>, <code>2 need attention</code>, <code>1 file</code>, <code>6 files</code></li>
+        </ul>
+      </section>
+
+    </main>
+
+    <footer class="site">
+      <div class="lf">© 2026 J. Michael Constans</div>
+      <div class="rt">
+        <a href="/terms/privacy-policy/">privacy</a>
+        <span class="sep">·</span>
+        <a href="/terms/t-o-s/">terms</a>
+        <span class="sep">·</span>
+        <a href="/security/policy.txt">security.txt</a>
+        <span class="sep">·</span>
+        <a href="/publickey/">pgp 52E0…9355</a>
+      </div>
+    </footer>
+
+  </div>
+</body>
+</html>
