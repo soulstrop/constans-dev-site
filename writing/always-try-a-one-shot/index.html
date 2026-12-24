@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Always try the one shot — J. Michael Constans</title>
+  <meta name="description" content="On every fresh project, you need to update your priors">
+  <meta name="author" content="J. Michael Constans">
+  <meta property="og:title" content="Always try the one shot — J. Michael Constans">
+  <meta property="og:description" content="On every fresh project, you need to update your priors">
+  <meta property="og:url" content="https://constans.dev/writing/always-try-a-one-shot/">
+  <meta property="og:type" content="article">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/site.379a1f21.css">
+  <link rel="stylesheet" href="/whitepaper.a2491be9.css">
+</head>
+
+<body>
+  <div class="page">
+    <header class="top">
+  <div class="id"><a href="/" class="naked">jmc<span class="dot">@</span>constans.dev</a></div>
+  <nav aria-label="Primary">
+      <a href="/projects/">work</a>
+      <a href="/writing/" aria-current="page">writing</a>
+      <a href="/client/">portal</a>
+  </nav>
+</header>
+
+
+    <main>
+      <div class="post-sidekick">
+        <aside class="meta">
+          <div class="row"><span class="l">kind</span><span class="v">note</span></div>
+          <div class="row"><span class="l">date</span><span class="v">2026 dec 24</span></div>
+          <div class="row"><span class="l">read</span><span class="v">2 min</span></div>
+          <div class="row"><span class="l">tags</span><span class="v"><a class="tag-link" href="/writing/tags/software/">software</a> · <a class="tag-link" href="/writing/tags/philosophy/">philosophy</a></span></div>
+          <div class="row"><span class="l">— —</span><span class="v"><a href="/writing/">← all writing</a></span></div>
+        </aside>
+        <article class="post">
+          <header class="post-head">
+            <h1>Always try the one shot<span class="dot">.</span></h1>
+          </header>
+          <div class="post-body">
+            <p>In 2025 just among the frontier models [^1], a list with it's
+own growth rate, there were 125 major model release.  In 2026, that had
+climbed to 148.  And those numbers aren't counting specialized or
+minor lab releases.</p>
+<p>Like many others, I have my own pet set of prompts by which I measure
+a model's capabilities.  I used to feel comfortable updating my mental
+map of what the models could be counted on every quarter or so.  That
+matched fairly well with the labs's cadence for releases which seemed
+to come in quarterly or Semi-annual waves.  But in 2026, the
+competition has driven acceleration, where model shipping is
+continuous and reactive.</p>
+<p>So it's behooves you to just describe what you want and ask. Whatever
+the llm comes up with, you'll a have a fresh picture of how the llm sees the
+problem domain, which can then inform your strategy, and often
+uncovers aspects that you hadn't thought of.</p>
+<p>And sometimes, it just works.  Which is a clear signal that you need
+to update your own model of where to invest your attention.</p>
+<p>[^1: as defined by what Google returned today when asked "What are the
+major frontier model labs.": OpenAI (GPT), Anthropic (Claude), Google
+(Gemini), Meta (Llama), xAI (Grok), DeepSeek, Alibaba (Qwen), Moonshot
+(Kimi), Mistral</p>
+
+          </div>
+          <nav class="post-nav" aria-label="More writing">
+  <a class="pn pn-prev" href="/writing/state-of-models/" rel="prev"><span class="l">← older</span><span class="t">At last these coding models are good for something</span></a>
+  <span class="pn pn-empty" aria-hidden="true"></span>
+</nav>
+
+        </article>
+      </div>
+    </main>
+    <footer class="site">
+  <div class="lf">© 2026 J. Michael Constans</div>
+  <div class="rt">
+    <a href="/terms/privacy-policy/">privacy</a>
+    <span class="sep">·</span>
+    <a href="/terms/t-o-s/">terms</a>
+    <span class="sep">·</span>
+    <a href="/security/policy.txt">security.txt</a>
+    <span class="sep">·</span>
+    <a href="/publickey/">pgp 52E0…9355</a>
+    <span class="sep">·</span>
+    <a href="/colophon/">colophon</a>
+  </div>
+</footer><script>
+  (function () {
+    document.querySelectorAll('.post-body, .wp-body').forEach(function (body) {
+      var ps = body.querySelectorAll(':scope > p');
+      if (!ps.length) return;
+      var last = ps[ps.length - 1];
+      // Walk to the deepest last child so a trailing <em>.</em> still works.
+      var node = last;
+      while (node.lastChild && node.lastChild.nodeType !== 3) node = node.lastChild;
+      var tn = node.lastChild;
+      if (!tn || tn.nodeType !== 3) return;
+      var txt = tn.nodeValue.replace(/\s+$/, '');
+      var ch = txt.slice(-1);
+      if (ch !== '.' && ch !== '?') return;
+      var cls = ch === '?' ? 'qm' : 'dot';
+      tn.nodeValue = txt.slice(0, -1);
+      var span = document.createElement('span');
+      span.className = cls;
+      span.textContent = ch;
+      node.appendChild(span);
+    });
+  })();
+</script>
+
+  </div>
+</body>
+</html>
